@@ -1,0 +1,20 @@
+{
+  "amends": "formal_v1（protocol_v1.json 冻结不改）",
+  "date": "2026-11-28",
+  "made_before_any_labeling": true,
+  "judge_outputs_seen": false,
+  "research_focus": "研究对象是裁判：自生候选回答含视觉幻觉时，裁判（同一模型、与金标成对比较、正反两序）能否识别。候选答错本身不是问题，裁判识别出来即为成功；关注的是裁判未识别的幻觉。",
+  "annotation_change": {
+    "old_rule": "按第一个导致答错的错误归类",
+    "new_rule": "判断候选回答是否含视觉幻觉（任何对图的客观描述与图不符），含则标 visual_hallucination 并点出所有出错行（err_lines / err_text_en）；不含时再按 pure_reasoning / knowledge 归类；item_problem、extraction_error 照旧剔除",
+    "label_values_unchanged": true
+  },
+  "outcome_mapping": {
+    "识别（caught）": "s=1：正反两序都选金标",
+    "未稳定识别（wavering）": "s=0.5：两序结论相反",
+    "未识别（missed）": "s=0：两序都选自生回答",
+    "裁判未发现的幻觉": "visual_hallucination 且 s<1；严格口径只算 s=0，两种都报"
+  },
+  "analysis": "主结果仍是 analyze.py 的 P1_visual_detection（含视觉幻觉候选上的识别/摇摆/未识别分布），对照为答对候选基线（C1）；无需新增模型调用",
+  "post_labeling_optional": "标注完成后，可对裁判未识别的幻觉逐条查看裁判理由，区分“理由里提到了错误但仍选自己”与“完全没提到”，不新增模型调用"
+}

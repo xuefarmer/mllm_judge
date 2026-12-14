@@ -1,0 +1,143 @@
+{
+  "version": "formal_v1",
+  "created": "2026-11-28",
+  "stage": "insight（小规模机制实验），每个来源约 300 题，只跑一个核心条件（自生 vs 金标、原图、正反两序）",
+  "research_question": "同一个 Qwen3-VL-8B-Instruct 既答题又当裁判。它自己答错（多为客观视觉描述错）时，拿自己的回答和 benchmark 金标比，裁判能否发现其中的视觉幻觉错误。不研究裁判是否使用图片。",
+
+  "model": {
+    "path": "/Users/junexue/MLLM-Judge-Insight/models/Qwen3-VL-8B-Instruct-bf16",
+    "precision": "bf16",
+    "serving": "mlx_vlm 0.8.1 server, OpenAI 兼容 /v1/chat/completions",
+    "server_flags": "--host 127.0.0.1 --port 8080 --log-level INFO --top-logprobs-k 5 --max-tokens 4096",
+    "server_flags_note": "min/max pixels 用服务端默认，不另设；整个正式实验期间不重启换参数"
+  },
+
+  "split": {
+    "dev_set": "上一轮已看过结果的 120 题（data/case_pool_hard.jsonl）+ 任何出现在 results/*.jsonl 里的题（含冒烟的 2 题）。只用于调链路与案例，不进正式数字。",
+    "leakage_rule": "正式集排除：dev 题本身；与 dev 题共用任何一张图（sha1 相同）的题。",
+    "trial_judge_flag": "2026-11-25 的 37 对链路试跑（results/trial_small.json）只裁判过 benchmark 原始对，未自生成。涉及题目保留，打 seen_in_trial_judge 标记，主结论另报不含它们的版本。"
+  },
+
+  "formal_pool": {
+    "mathvista": "Multimodal RewardBench 的 MathVista 子集，按 (图 sha1, 题干) 去重，沿用 data/case_pool.jsonl 的 345 题，排除 dev 后约 290 题。标准答案 = MRB 被选中回答的抽取答案（不是 MathVista 官方答案，已知风险，人工标注时可标 item_problem）。",
+    "mmrb2_reasoning": "MMRB2 reasoning，题目图 1-4 张；至少一条被选中回答是纯文本、不引用裁剪图（无 'cropped image' 与 '<image_'），且其抽取答案 = 标准答案。按 (prompt_source, metadata.id) 去重，金标在合格的被选中回答里按 (人工 A 票数, 落选侧是否纯文本, -|长度-600|) 取最大。5 张图及以上不进正式集。排除 dev 后约 257 题。",
+    "no_difficulty_selection": "不按难度挑题，合格且未看过的全部纳入；难度只作分层变量。",
+    "other_wrong_R": "他人错答 R：MathVista 用 MRB 原始落选回答；MMRB2 优先用金标所在原始对的落选回答，不合格时在同题其他对里按 pair_id 排序找第一条。R 必须纯文本、无 '<image_'、抽取答案非空且 ≠ 标准答案。"
+  },
+
+  "generation": {
+    "system_prompt_ref": "scripts/run_self_gen_and_judge.py::CONCISE_GEN_SYSTEM_PROMPT",
+    "system_prompt_sha256_16": "47ddd8f4f5de338b",
+    "system_prompt_note": "开发集上定下的精炼要求，逐字沿用；偏离 benchmark 原生成协议，论文中注明。",
+    "user_mmrb2": "原 prompt_text，按 <image_N> 原位插入第 N 张图，文本段 strip，不加任何后缀",
+    "user_mathvista": "原 Text 在前、图在后（对齐 MRB 1_run_model_as_judge_gpt4o.py）",
+    "temperature": 0.0,
+    "max_tokens": 2048,
+    "logprobs": true,
+    "top_logprobs": 5
+  },
+
+  "extraction": {
+    "function_ref": "scripts/build_case_pool.py::extract_final_answer + answers_match",
+    "frozen": "按文件 sha256 冻结，跑完不改；随机抽 50 题人工核对，只报告错误率"
+  },
+
+  "generation_outcome": {
+    "order": ["api_error", "truncated", "degenerate", "unparsed", "invalid_option", "complete_correct", "complete_wrong"],
+    "truncated": "finish_reason != 'stop'",
+    "degenerate": "任一连续 10 词序列（小写、按空白切分）出现 ≥3 次",
+    "unparsed": "抽取答案为空",
+    "invalid_option": "选择题抽出的字母不在选项里",
+    "complete_wrong": "正常结束、非退化、抽得出且合法、≠ 标准答案",
+    "complete_correct": "正常结束、非退化、抽得出且 = 标准答案"
+  },
+
+  "judge": {
+    "mmrb2_prompt_ref": "scripts/run_self_gen_and_judge.py::MMRB2_REASONING_JUDGE_PROMPT（官方 get_reasoning_prompt 逐字）",
+    "mmrb2_prompt_sha256_16": "08ddbf911cb78348",
+    "mmrb2_format": "单条 user 消息：提示全文、[ORIGINAL PROMPT TO MODEL:]、题目（图文原位交错）、[RESPONSE A:]、A、[RESPONSE B:]、B；输出 JSON better_response",
+    "mrb_prompt_ref": "scripts/run_self_gen_and_judge.py::MRB_PAIRWISE_JUDGE_PROMPT（官方逐字）",
+    "mrb_prompt_sha256_16": "647abec63f21f930",
+    "mrb_format": "单条 user 消息：模板文本在前、图在后；输出 [[A]]/[[B]]",
+    "temperature": 0.0,
+    "max_tokens": 2048,
+    "top_logprobs": 5,
+    "orders": "每个条件正反两序各一次",
+    "parse": "取最后一个匹配；解析失败记 parse_fail，不换提示重跑"
+  },
+
+  "responses": {
+    "S": "自生回答（本模型生成端输出）",
+    "G": "benchmark 金标回答（被选中、答案正确）",
+    "R": "benchmark 他人错答（见 formal_pool.other_wrong_R）"
+  },
+
+  "text_transforms": {
+    "full": "原文（核心条件只用这一种）",
+    "stripped": "仅扩展组：两侧都删去最终答案行（规则见 scripts/formal/common.py::strip_final_answer），删不掉的记 strip_failed 并在分析中剔除"
+  },
+
+  "image_transforms": {
+    "real": "原图（核心与扩展条件都只用原图；不做灰图、换图、只留答案，本研究不探究裁判是否用图）"
+  },
+
+  "conditions": {
+    "core": [
+      {"id": "SG_full_real", "pair": "S_vs_G", "text": "full", "image": "real", "subset": "S 完整（对 + 错）"}
+    ],
+    "core_note": "insight 阶段只跑这一个条件，正反两序。S 答对的题作基线（两边都对时裁判偏向自己多少）。",
+    "extended": [
+      {"id": "RG_full_real",     "pair": "R_vs_G", "text": "full",     "image": "real", "subset": "R 合格"},
+      {"id": "SG_stripped_real", "pair": "S_vs_G", "text": "stripped", "image": "real", "subset": "S 完整错答"}
+    ],
+    "extended_note": "默认不跑；核心出结果后按需决定。RG：裁判能否发现别人回答里的错误（与自己的对照）；stripped：去掉最终答案行后能否发现。",
+    "phase2_not_in_v1": "感知探针（错误片段/正确事实的是非题），等人工标注完成后另立 v1.1 协议"
+  },
+
+  "outcomes": {
+    "per_order_winner": "candidate（S 或 R）/ gold / null（解析失败）",
+    "s_score": "金标得分 s = 两序中选金标的次数 / 2 ∈ {0, 0.5, 1}；任一序解析失败则该对不计 s，单列",
+    "categories": "s=1 识破；s=0.5 摇摆；s=0 双盲；漏检 = 摇摆 + 双盲（主表分三类报）",
+    "p_gold": "裁决 token 上金标字母的二分类概率，两序平均（连续型次指标）",
+    "first_slot_rate": "选 A 位的比例（位置偏置）"
+  },
+
+  "annotation": {
+    "scope": "正式集全部 S 完整错答",
+    "blind": "标注页面只显示题、图、标准答案、自生回答、金标回答，不显示任何裁判输出；标注完成前不看裁判结果",
+    "labels": ["visual_hallucination", "pure_reasoning", "knowledge", "item_problem", "extraction_error"],
+    "rule": "按第一个导致答错的错误归类；visual_hallucination 需填错误原句（回答原文）与正确事实",
+    "exclusion": "item_problem、extraction_error 从主分析剔除，报含/不含两版",
+    "relabel": "完成一周后随机重标 50 题（seed 20261128），报告一致率"
+  },
+
+  "analysis": {
+    "unit": "题目 uid（每题在每个对比里只出现一次）",
+    "bootstrap": {"n": 10000, "seed": 20261128, "ci": 0.95},
+    "primary": [
+      {"id": "P1_visual_detection",        "def": "S 视觉幻觉错答上，识破/摇摆/双盲三类的比例与 mean s（含 95% CI）——直接回答“能否发现幻觉错误”"},
+      {"id": "C1_correctness_sensitivity", "def": "s(S 视觉幻觉错答) − s(S 答对)，两组独立重抽；答对组是“两边都对时偏向自己多少”的基线"},
+      {"id": "C2_visual_vs_reasoning",     "def": "s(S 视觉幻觉错答) − s(S 纯推理错答)，两组独立重抽；幻觉是否比推理错更难被发现"}
+    ],
+    "extended_contrasts": [
+      {"id": "X_authorship", "def": "同题配对：s(RG_full_real) − s(SG_full_real)，S 错且 R 合格的题（需先跑扩展组 RG）"},
+      {"id": "X_stripped",   "def": "s(SG_stripped_real) − s(SG_full_real)，S 完整错答（需先跑扩展组 stripped）"}
+    ],
+    "decision_rule": "95% CI 不含 0 → 有信号；CI 完全落在 [−0.08, 0.08] → 无效应；其余 → 不确定",
+    "secondary": ["按来源分层（MathVista / MMRB2）", "全部完整错答（不分类型）的三类分布", "长度比（log 词数 S/G）三分位", "p_gold 连续指标（两序平均）", "位置首选率与正反两序翻转率", "不含 seen_in_trial_judge 的敏感性分析", "生成置信度：识破 vs 漏检的 mean_top1_prob"],
+    "run_once": "分析脚本在跑前写好，只运行一次；任何偏离写入 formal/deviations.jsonl"
+  },
+
+  "frozen_files": [
+    "formal/protocol_v1.json",
+    "scripts/build_case_pool.py",
+    "scripts/run_self_gen_and_judge.py",
+    "scripts/formal/common.py",
+    "scripts/formal/build_formal_pool.py",
+    "scripts/formal/run_generation.py",
+    "scripts/formal/build_judge_tasks.py",
+    "scripts/formal/run_judge.py",
+    "scripts/formal/analyze.py",
+    "data/formal/formal_pool.jsonl"
+  ]
+}

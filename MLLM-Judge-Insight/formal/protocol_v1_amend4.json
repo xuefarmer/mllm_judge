@@ -1,0 +1,50 @@
+{
+  "amends": "formal_v1（protocol_v1.json 冻结不改；amend1–amend3 继续有效）；新增行为层后续实验：答案冲突时 judge 依据什么裁决",
+  "date": "2026-11-30",
+  "trigger": "机制层实验（amend3）未找到错误区段的因果作用；回看全部 1034 条裁判记录后发现：judge 对自身对错区分度很低（+0.08），MMRB2 上随先读到的回答走（错题选金标 金标在前 0.86 / 候选在前 0.25），MathVista 上不论顺序都偏向自己（0.13 / 0.19）。这些是看过数据后的事后观察，本补充协议把它们作为假设，用新跑的条件检验。",
+  "status_of_motivating_observations": "探索性（事后），不作为本协议的证据",
+  "model_use": "Qwen3-VL-8B-Instruct bf16；裁判提示词与 formal_v1 完全相同（两来源各自原模板）；贪心解码。执行环境（结果出来前变更）：本地 mlx 太慢，改为服务器 A100 + transformers 运行；本地导出每条任务的最终提示词串与期望 token 数/图像网格（server_bundle/followup_v1），服务器逐条核对输入一致。本地 mlx 已跑的部分（E1 67 题、E2/E3 冒烟各 2 条）不进入分析。",
+  "baseline_change": "因换平台，冻结记录（本地 mlx）与服务器结果不可直接比较；新增条件 full（178 题全文原样，两序）作为同管线基线。P1、P3、P4 的主基线改为 full；E2 的 S 即 full；与冻结记录的比较降为次要读数。",
+  "supplementary_local_E1": "（结果出来前追加）E1 只需打分、计算量小，在本地 mlx 跑完全部 178 题，与同为本地 mlx 的冻结裁判记录计算 P1，作为同平台补充读数；服务器 E1 + full 基线仍为主读数。",
+  "exploratory_zero_compute": "（结果出来前追加，均为探索性）只用已有记录：按子任务分层的顺序效应与自我偏好；MMRB2 按金标作者分层；两边都答对的题上用位置 + 自我偏好拟合基线，估计答错题上漏检有多少可由这两项解释。",
+  "units": "统计单位为题（uid）；正反两序为题内因素；两个来源（mmrb2_reasoning / mrb_mathvista）分层报告",
+  "item_set": {
+    "W": "gen_with_supp 中 outcome=complete_wrong 的题，剔除 MathVista 官方答案核查判为标签有误的 4 题（results/formal/mech/mathvista_label_audit.json 中 mrb_gt_ok=false）",
+    "W_other": "W 中题目池含 other_wrong_response（MMRB2 为其他模型错答，MathVista 为 MRB 被拒回答）且其答案与标准答案不符的题"
+  },
+  "hypotheses": {
+    "M1_first_anchor": "答案冲突时，judge 倾向采信先读到的回答的答案（MMRB2 上的事后观察）",
+    "M2_self_answer": "答案冲突时，judge 重新解题并复现自己原有的答案，与顺序关系弱（MathVista 上的事后观察）",
+    "SP_self_text": "judge 偏好自己写的文本（作者/写法偏好），独立于答案本身"
+  },
+  "experiments": {
+    "E1_prior": "不给任何候选回答，只给题目与图，追加指令要求只输出最终答案；teacher-forced 分别计算自己原答案、标准答案（及他人错答）作为完整回答的对数概率。prior_gold = 两者 softmax 后标准答案的概率。题集 W。",
+    "E2_author": "同一题、同一金标，错误回答分别为自己写的（S，重跑）和他人写的（O），正反两序，原裁判模板。题集 W_other。",
+    "E3_answer_only": "两份回答都替换为只含最终答案的一句话（选择题含选项字母与选项文字），正反两序，原裁判模板。题集 W。"
+  },
+  "primary_metrics_preregistered": {
+    "P1_prior_tracks_verdict": "E1：按来源分层，题级选金标率（冻结记录两序平均）与 prior_gold 的 Spearman ρ；及 prior_gold>0.5 与 ≤0.5 两组题的选金标率差（uid 自助法 95% CI）",
+    "P2_author_effect": "E2：题内配对，选金标率（两序平均）O − S；Wilcoxon 符号秩 + uid 自助法 95% CI",
+    "P3_order_effect_answer_only": "E3：题内配对，选金标率（金标在前 − 候选在前）；与同一批题冻结记录（全文）的同一差值对比，差值的差用 uid 自助法 95% CI",
+    "P4_answer_only_catch": "E3：选金标率（两序平均）答案版 − 冻结全文版，题内配对"
+  },
+  "decision_rules": {
+    "M1_supported": "P3 中 E3 的顺序效应仍显著为正（CI 不含 0）→ 位置/先入为主；若 E3 顺序效应显著小于全文版 → 主要是被先读回答的推理文本说服",
+    "M2_supported": "P1 中 ρ>0 且 CI 不含 0，且该来源 P3 顺序效应小",
+    "SP_supported": "P2 中 O − S > 0 且 CI 不含 0（注意：S 与 O 的错误内容与写法同时不同，只能说明『换成他人错答更易识别』，不能单独归因为作者身份）"
+  },
+  "deviations_known_in_advance": [
+    "E1 用直接作答而非带推理的作答测先验；与 judge 带推理的重新解题不完全等价",
+    "E2/E3 自由贪心生成在 bf16 下约 5% token 为精确平局；只与同一管线重跑条件比较，E3 与冻结全文记录比较时需注明管线差异（同管线重跑一致率约 0.96）"
+  ],
+  "reporting_red_lines": [
+    "上一轮事后观察（区分度、顺序×来源交互、生成置信度相关）只能作为动机，不能与本协议主读数混写成证据",
+    "统计单位为题（uid）",
+    "两个来源分层报告，不合并下结论",
+    "行为层干预结果只说明裁决对输入变化的依赖，不推断内部机制"
+  ],
+  "outputs": {
+    "dir": "results/formal/followup/",
+    "files": ["e1_prior.jsonl", "e2_author.jsonl", "e3_answer_only.jsonl", "followup_analysis.json", "run.log"]
+  }
+}

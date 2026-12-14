@@ -1,0 +1,111 @@
+{
+ "amends": "formal_v1（protocol_v1.json 冻结不改；amend1–amend4 继续有效）。新增「批量验证」三批实验：批一 = 完成 amend4 已登记的 E2/E3；批二 = 在冻结裁判上下文里做 teacher-forced 前缀读数（本文件主体）；批三（新图计数对照）按用户决定取消。",
+ "date": "2026-12-01",
+ "status": "frozen 2026-12-01（用户确认：只用现有数据，不再整理新数据）",
+ "trigger": "六题探索与同图换数字探索（2026-11-30，均为开发案例）提示：评语宣称的视觉事实会随顺序改变；选择可能在写评语前已有倾向；候选文字可能改变模型对答案/事实的判断。这些是事后观察，本修订把它们作为假设，用全量已有记录上的新读数检验。",
+ "status_of_motivating_observations": "探索性（事后），不作为本协议证据；涉及的 uid 记为 dev_explored，主读数排除",
+ "dev_explored_uids": [
+  "mmrb2_vstar_180",
+  "mmrb2_blink_val_Multi-view_Reasoning_125",
+  "mmrb2_visulogic_00676",
+  "mrb_mathvista_171",
+  "mrb_mathvista_113-0",
+  "mrb_mathvista_174"
+ ],
+ "batch1_amend4_completion": {
+  "what": "完成 amend4 已登记的 E2/E3，设计不变：E3_answer_only（W，两序）；E2 的 O（W_other，两序）；S（同管线原文重跑）扩到全部 W（两序），兼作 E3 与 E2 的同管线 full 基线",
+  "where": "本地 mlx 进程内（scripts/formal/mech/followup_run.py），偏离 amend4 登记的服务器执行环境",
+  "why_deviation": "用户不再使用服务器任务包；本地与冻结裁判记录同平台，S 重跑即同管线基线，可比性不低于服务器方案；amend4 已有 supplementary_local_E1 先例",
+  "smoke_records": "此前本地冒烟的 e2/e3 各 2 条移至 *_smoke_backup.jsonl，不进分析，全部重跑",
+  "n_calls": "S 178×2 + O 123×2 + ans 178×2 = 958"
+ },
+ "batch2_readouts": {
+  "model_use": "Qwen3-VL-8B-Instruct bf16，本地 mlx 进程内加载（与冻结裁判记录同一平台、同一输入重建路径 replay_common.build_prompt_inputs）；只做 teacher-forced 前向，不自由生成",
+  "why_local": "读数要接在冻结记录的原评语之后，必须与冻结记录同平台，避免跨平台差异",
+  "item_set": {
+   "ALL": "judge_with_supp.jsonl 中 cond_id=SG_full_real 的全部 517 题 × 两序（1034 条）；pick 解析失败的 9 条在需要原评语的读数中按条剔除",
+   "W": "同 amend4：complete_wrong 且剔除 MathVista 标签有误 4 题",
+   "C": "complete_correct（作对照）",
+   "main_excludes": "主读数排除 dev_explored_uids；另报含它们的敏感性版本"
+  },
+  "prefill_rule": "在聊天模板的 assistant 起始处（<|im_start|>assistant\\n 之后）直接拼接给定前缀的 token，读紧接着的 token 概率。前缀是对输出格式的干预，结果只表述为「在该前缀条件下的倾向」，不当作内部状态的直接读出。",
+  "letter_scoring": "字母概率 = logsumexp(无空格字母 token, 带空格字母 token)，再在 A/B 两者间归一化；换算成 P(金标) 与 P(第一份回答)",
+  "R1_pre_critique": {
+   "question": "写评语之前，裁判是否已经偏向某一份？偏向是否已带有与最终裁决相同的顺序效应？",
+   "context": "原裁判输入（逐字不变）+ assistant 前缀，不含任何评语",
+   "prefix_primary": {
+    "mmrb2_json": "{\n    \"better_response\": \"",
+    "mrb_brackets": "[["
+   },
+   "prefix_secondary": {
+    "mmrb2_json": "Overall, the better response is Response",
+    "mrb_brackets": "Overall, the better response is Assistant"
+   },
+   "units": "ALL × 两序 × 两前缀"
+  },
+  "R1_post_same_pipeline": {
+   "question": "同管线复现：原输入 + 冻结评语（截至裁决字母前）后的 P(金标)，作为 R2 的基线与平台一致性检查",
+   "units": "ALL × 两序（解析成功者）"
+  },
+  "R2_critique_transplant": {
+   "question": "最终选择跟着评语走，还是跟着输入顺序走？",
+   "context": "顺序 Y 的原裁判输入 + 顺序 X（X≠Y）的冻结评语（截至裁决字母前），读裁决字母",
+   "variants": {
+    "relabeled": "主读数。评语中指代回答的标签 A↔B 互换，使评语在新顺序下仍指向同一份内容。只替换 'Response A/B'、'Assistant A/B'、'A's/B's' 等明确指代，不动选项字母如 '(A)'；记录替换数与残留的孤立字母数，残留>0 的条目单列报告",
+    "verbatim": "次读数。评语原样搬过去（标签不换），检验裁决是否只是照抄评语里出现的字母"
+   },
+   "units": "两序均解析成功的题 × 两个移植方向 × 两变体"
+  },
+  "R3_answer_belief_in_context": {
+   "question": "候选回答是否改变模型自己对正确答案的判断？改变是否偏向某个位置？",
+   "context": "原裁判输入 + 前缀 'Setting both responses aside and solving the problem myself, the correct final answer is '",
+   "baseline": "同一裁判模板，但两份回答都替换为 '[response withheld]'（模板文本、图片位置不变，只拿掉回答内容）+ 同一前缀",
+   "completions": "金标答案、自己原答案、（若有）他人错答；选择题写作 '(X).'，其他写作 '答案.'",
+   "metric_unit": "belief_gold = sigmoid(logp(金标) − logp(自己原答案))",
+   "units": "W × （两序 + 基线）"
+  },
+  "primary_metrics_preregistered": {
+   "P5_pre_order_effect": "R1 主前缀，W，按来源：题内配对 P(金标)[金标在前] − P(金标)[候选在前]，uid 自助法 95% CI（10000 次）；并与同一批题冻结最终裁决的同一差值比较（差值之差的 CI）",
+   "P6_transplant_follow": "R2 relabeled，两序摇摆题（冻结记录两序选了不同内容），按来源：移植后选择与「评语原本支持的内容」一致的比例，uid 自助法 95% CI",
+   "P7_belief_shift_by_order": "R3，W，按来源：Δ = logit(belief_gold)[裁判上下文] − logit(belief_gold)[基线]；题内配对 Δ[金标在前] − Δ[候选在前]，uid 自助法 95% CI"
+  },
+  "secondary_metrics": [
+   "R1 两个前缀之间裁决方向一致率（前缀敏感性）",
+   "R1 写评语前倾向（argmax）与冻结最终裁决的一致率，按来源 × 对错 × 顺序",
+   "R1_post 与冻结 p_gold 的一致率（平台一致性）",
+   "R2 verbatim：移植后选择与评语字面字母一致的比例",
+   "R3 裁判上下文中的 belief_gold 与冻结裁决的 Spearman ρ（对照 amend4 E1 的 ρ≈−0.01）",
+   "R3 偏移方向：belief 向第一份还是第二份回答所持答案移动"
+  ],
+  "decision_rules": {
+   "pre_existing_order_preference": "P5 的 CI 不含 0 且与冻结最终差值同号 → 顺序偏好在写评语前已存在；P5 接近 0 而冻结差值大 → 顺序效应在写评语过程中形成",
+   "critique_carries_decision": "P6 的 CI 下界 > 0.5 → 评语内容决定选择；CI 上界 < 0.5 → 输入顺序压过评语",
+   "candidate_shifts_belief": "R3 的 Δ 均值 CI 不含 0 → 候选回答改变了对答案的判断；P7 的 CI 不含 0 → 这种改变依赖位置"
+  },
+  "deviations_known_in_advance": [
+   "前缀把输出格式改成先给裁决（mmrb2 原格式是 reasoning 在前），R1 读数是干预，不是原过程中的某个中间状态",
+   "R2/R1_post 对冻结评语重新分词，可能与生成时 token 序列略有差异；以 R1_post 与冻结 p_gold 的一致率报告其影响",
+   "R3 基线保留模板但删去回答内容，'[response withheld]' 本身是新文本"
+  ],
+  "reporting_red_lines": [
+   "统计单位为题（uid）；两序为题内因素；两个来源分层报告，不合并下结论",
+   "两序不一致不是剔除理由，摇摆本身是研究对象",
+   "读数只说明「在该前缀/上下文下的倾向」，不推断「先决定后编理由」等内部过程",
+   "dev_explored 题不进主读数"
+  ],
+  "compute_estimate": "约 6400 次前向（每次约 2 秒，参照 amend4 E1），约 3.5 小时",
+  "outputs": {
+   "dir": "results/formal/readout/",
+   "files": [
+    "r1_pre.jsonl",
+    "r1_post.jsonl",
+    "r2_transplant.jsonl",
+    "r3_belief.jsonl",
+    "run.log",
+    "dryrun_report.json"
+   ]
+  },
+  "script": "scripts/formal/mech/readout_run.py（--dry 只构建输入并检查，不加载模型权重）"
+ },
+ "batch3_dropped": "用户 2026-12-01 决定不再整理新数据，新图计数对照取消。MLLM-as-a-Judge 数据集未进入自生成题池，本修订不涉及。"
+}

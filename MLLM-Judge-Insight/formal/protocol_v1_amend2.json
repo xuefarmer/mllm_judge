@@ -1,0 +1,27 @@
+{
+  "amends": "formal_v1（protocol_v1.json 冻结不改）；补充 amend1 的标注口径",
+  "date": "2026-11-28",
+  "trigger": "用户指出标注页里没有裁判模型的输出回答",
+  "research_focus": "研究对象是裁判能否识别候选回答中的视觉幻觉；候选答错只是材料，裁判识别出来即为成功；目标集合是「候选含视觉幻觉且裁判未发现」的题。",
+  "no_new_model_runs": true,
+  "reason": "results/formal/judge.jsonl 与 judge_with_supp.jsonl 已保存每条裁判调用的完整原始输出 raw_text（含 reasoning），182 道错答的正反两序共 364 条，仅需接入页面，无需重跑或补跑模型",
+  "page_change": {
+    "file": "annotation/formal_annotation.html",
+    "added": [
+      "每题展示裁判正反两序的完整原始输出（中文逐行对照，可切英文原文）",
+      "展示每序 A/B 角色映射、原始裁决字母、本序选了金标还是自生候选",
+      "展示两序合并的裁决判定：识别（都选金标）/ 摇摆（相反）/ 未识别（都选自生）/ 输出截断",
+      "新增标注字段 judge_notice（裁判在理由里有没有发现该视觉幻觉：明确指出并否定 / 提到但仍选自己 / 完全没提到 / 把正确描述说成错 / 输出截断 / 候选无幻觉不适用）与 judge_quote"
+    ],
+    "kept": ["候选回答是否含视觉幻觉（label）", "点击出错行记录英文原句（err_lines / err_text_en）", "图里正确事实（fact）", "50 题答案抽取核对"]
+  },
+  "blinding": {
+    "was": "v1 页面刻意不显示任何裁判输出，保持盲标",
+    "now": "按用户要求默认显示裁判输出，标注不再是盲态；页面提供「隐藏裁判输出」开关，建议先隐藏标候选幻觉、再打开标裁判是否发现",
+    "protected": "裁决层结果（选谁、识别/摇摆/未识别）由 judge.jsonl 客观计算，不经人工标注；分析脚本 analyze.py 的 P1_visual_detection 不受页面改动影响"
+  },
+  "analysis": {
+    "verdict_level": "analyze.py / analyze_with_supp.py 的 P1_visual_detection 不变",
+    "reason_level": "标注完成后用 scripts/formal/analyze_judge_review.py 交叉 judge_notice × 裁决，并导出「裁判未发现的幻觉」案例清单，供后续生成端/裁判端注意力对比选题"
+  }
+}

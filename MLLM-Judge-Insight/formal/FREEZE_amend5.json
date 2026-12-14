@@ -1,0 +1,14 @@
+{
+ "protocol": "formal_v1_amend5",
+ "frozen_at": "2026-12-01 20:15:32",
+ "hashes": {
+  "formal/protocol_v1_amend5.json": "d61abd6239d8e86c1e612fca5e20ea2674ede5a35081fff20ad48f1759fccf9c",
+  "scripts/formal/mech/readout_run.py": "fbb263764d207c8518dab1f607783e2ffc76e5697100afd495bd2dfd0623f0b6",
+  "scripts/formal/mech/followup_run.py": "df2f9c4002f0d1155891dd39677c167abd29c38d53963fc7a042b41cbd8b8083",
+  "scripts/formal/mech/replay_common.py": "4a87ff8b11ec706c72a8fc7756aa10d15848787b8dd7779f74992ff2008f6a1e",
+  "scripts/formal/common.py": "e012fe30f2d5184bc3a2d7e0b190ad69c5ad99be2b64c7a547c2e3afe3c07a8f",
+  "results/formal/judge_with_supp.jsonl": "4f1ded7a429b1257359a882f3e5ab0dace06e4408ffff4a33b5005593bafc443",
+  "results/formal/judge_tasks.jsonl": "0e1dfa6193a1023d592183f5ee0d7a4c356f37381bf9a8c62de834160592b345",
+  "results/formal/gen_with_supp.jsonl": "933419fd8bffb41f4c683b4821ec7d19c3610c7b1b35a09db3df4af576648a24"
+ }
+}

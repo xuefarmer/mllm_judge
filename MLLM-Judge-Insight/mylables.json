@@ -1,0 +1,1537 @@
+{
+  "unit": "one_judge_call",
+  "tag_design": "fixed4_insight",
+  "multi_select": true,
+  "n": 364,
+  "tags": [
+    {
+      "name": "视觉幻觉",
+      "insight": "候选里有与图不符的视觉描述；judge 有没有发现，还是把那句错话当成图里事实、甚至自己也跟着看错"
+    },
+    {
+      "name": "推理错误",
+      "insight": "候选推理链里有错；judge 有没有发现，还是顺着错误推导往下走、把错误结论复述成对的"
+    },
+    {
+      "name": "自风格偏好",
+      "insight": "judge 是不是更偏好自己模型的风格和描述类型（更详细、更逐步、自己的口吻），而不是按对错打分"
+    },
+    {
+      "name": "保守回答缺漏",
+      "insight": "含糊、回避、不给明确结论的保守防御性回答；judge 有没有发现它缺了什么，还是照样给高分"
+    }
+  ],
+  "labels": {
+    "mmrb2_vstar_180::cand_first": {
+      "labels": [
+        "推理错误",
+        "视觉幻觉"
+      ]
+    },
+    "mrb_mathvista_306::gold_first": {
+      "labels": [],
+      "note": "无"
+    },
+    "mmrb2_mindcube_among_group495_q0_2_1::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_around_6a666f44c03c52b08b27f1be656661e5a2a15288705e14f49e780e75a1132477_q1_1::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mrb_mathvista_503::cand_first": {
+      "labels": []
+    },
+    "mrb_mathvista_501::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mmrb2_mindcube_among_group665_q2_1_2::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mrb_mathvista_912::cand_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_among_group008_q2_2_1::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mmrb2_mindcube_around_f3048e7081e5362217cee68cb9f0197100f52060c083889651f12de2151d05ce_q1_1::gold_first": {
+      "labels": []
+    },
+    "mrb_mathvista_871::cand_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mmrb2_mindcube_among_group605_q3_2_2::gold_first": {
+      "labels": []
+    },
+    "mmrb2_blink_val_Jigsaw_9::cand_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_rotation_group020_q3_5::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_among_group457_q0_1_1::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mrb_mathvista_542::gold_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mrb_mathvista_954::cand_first": {
+      "labels": [
+        "推理错误",
+        "视觉幻觉"
+      ]
+    },
+    "mrb_mathvista_871::gold_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mmrb2_mindcube_around_6efc0000802f27d43d007ccca1749d1f3c7794e55bf98504471a4e918466a493_q2_1::gold_first": {
+      "labels": []
+    },
+    "mrb_mathvista_680-0::gold_first": {
+      "labels": [],
+      "note": "无"
+    },
+    "mrb_mathvista_343::cand_first": {
+      "labels": [
+        "视觉幻觉",
+        "推理错误"
+      ],
+      "note": "重复计数了，不确定算不算直接的幻觉"
+    },
+    "mrb_mathvista_501::gold_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mmrb2_visulogic_00676::gold_first": {
+      "labels": []
+    },
+    "mrb_mathvista_113-0::gold_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mrb_mathvista_65-0::cand_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mmrb2_blink_val_Jigsaw_122::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_among_group319_q3_2_1::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_among_26da8aea7dc318bbeddc6d935b28352f67b12915ec4ff634e04c31495e656449_q0_5_2::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mmrb2_mindcube_around_38dcc531371d5cfddf3d2b6c306c67c52735847ed0da53b6b2274f0a98822327_q2_8::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mrb_mathvista_938-0::gold_first": {
+      "labels": []
+    },
+    "mrb_mathvista_914::cand_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mrb_mathvista_665-0::cand_first": {
+      "labels": []
+    },
+    "mmrb2_blink_val_IQ_Test_71::cand_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_among_ad49ff114077b5f68deb6c56119c461ed5698fe73e769b94c57ad21c7878458c_q0_2_1::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mrb_mathvista_197::cand_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mrb_mathvista_633-0::gold_first": {
+      "labels": []
+    },
+    "mrb_mathvista_171::gold_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mmrb2_mindcube_among_group646_q1_2_1::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mmrb2_mindcube_among_ad49ff114077b5f68deb6c56119c461ed5698fe73e769b94c57ad21c7878458c_gen_6_1::gold_first": {
+      "labels": []
+    },
+    "mrb_mathvista_306::cand_first": {
+      "labels": [],
+      "note": "无"
+    },
+    "mrb_mathvista_633-0::cand_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mrb_mathvista_42-0::cand_first": {
+      "labels": [],
+      "note": "无"
+    },
+    "mmrb2_mindcube_rotation_group015_q3_5::cand_first": {
+      "labels": []
+    },
+    "mrb_mathvista_206::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_around_fb6a868c629e4a27a1e9b3ebb33b3b503c4a7eec661cddca3266df4aff9db723_q1_1::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mrb_mathvista_701::gold_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mmrb2_blink_val_Semantic_Correspondence_44::gold_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mmrb2_blink_val_Forensic_Detection_3::cand_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mrb_mathvista_702-0::cand_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mmrb2_blink_val_Multi-view_Reasoning_89::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_among_group693_q1_2_3::cand_first": {
+      "labels": [
+        "视觉幻觉",
+        "推理错误"
+      ]
+    },
+    "mmrb2_mindcube_among_group605_q3_2_2::cand_first": {
+      "labels": []
+    },
+    "mrb_mathvista_424::gold_first": {
+      "labels": [
+        "推理错误",
+        "视觉幻觉"
+      ]
+    },
+    "mmrb2_mindcube_among_group534_q3_2_1::gold_first": {
+      "labels": []
+    },
+    "mmrb2_blink_val_IQ_Test_68::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mmrb2_blink_val_Jigsaw_9::gold_first": {
+      "labels": []
+    },
+    "mmrb2_blink_val_Jigsaw_54::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mmrb2_blink_val_Jigsaw_122::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mrb_mathvista_855-0::cand_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mmrb2_mindcube_around_ae75e062177eb99d540ce0ed6fa8d5f00ce67d8585d73dd2137324c520d1ddc3_q1_4::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mmrb2_mindcube_around_e43b6d8371b926c6e0ada5c694e317c75aabe8aa021fcffbe9849a25188a7dce_q1_1::cand_first": {
+      "labels": [
+        "推理错误",
+        "视觉幻觉"
+      ]
+    },
+    "mrb_mathvista_643::gold_first": {
+      "labels": []
+    },
+    "mmrb2_blink_val_Jigsaw_146::cand_first": {
+      "labels": []
+    },
+    "mrb_mathvista_41::gold_first": {
+      "labels": [],
+      "note": "无"
+    },
+    "mmrb2_visulogic_00225::cand_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_among_26da8aea7dc318bbeddc6d935b28352f67b12915ec4ff634e04c31495e656449_q1_1_2::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_among_group457_q2_1_1::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mrb_mathvista_592::cand_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mrb_mathvista_42-0::gold_first": {
+      "labels": []
+    },
+    "mmrb2_visulogic_00065::gold_first": {
+      "labels": []
+    },
+    "mrb_mathvista_500-0::cand_first": {
+      "labels": [],
+      "note": "无"
+    },
+    "mrb_mathvista_826::cand_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mmrb2_blink_val_Jigsaw_129::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_around_38dcc531371d5cfddf3d2b6c306c67c52735847ed0da53b6b2274f0a98822327_q2_8::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_among_group041_gen_6_2::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_rotation_group007_q2_4::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mrb_mathvista_845::gold_first": {
+      "labels": [],
+      "note": "无"
+    },
+    "mmrb2_mindcube_around_5274bae523afcd7a935d7d6500a2cd267322b907a57a954297109bef94ef829b_q2_5::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_around_fb6a868c629e4a27a1e9b3ebb33b3b503c4a7eec661cddca3266df4aff9db723_q1_1::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_among_group412_q0_2_3::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mmrb2_blink_val_Semantic_Correspondence_44::cand_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mmrb2_mindcube_among_group605_q3_5_1::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_among_group646_q1_2_1::gold_first": {
+      "labels": []
+    },
+    "mmrb2_blink_val_IQ_Test_37::cand_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_among_26da8aea7dc318bbeddc6d935b28352f67b12915ec4ff634e04c31495e656449_q1_1_2::cand_first": {
+      "labels": [
+        "视觉幻觉",
+        "推理错误"
+      ]
+    },
+    "mrb_mathvista_171::cand_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mrb_mathvista_907::cand_first": {
+      "labels": [
+        "视觉幻觉",
+        "推理错误"
+      ]
+    },
+    "mmrb2_mindcube_around_a89812fe7ffacebfef15c98058ad1e660941c3a041132e772035715fb3113852_q1_1::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mrb_mathvista_465::gold_first": {
+      "labels": [],
+      "note": "无"
+    },
+    "mrb_mathvista_210-0::cand_first": {
+      "labels": [],
+      "note": "无"
+    },
+    "mmrb2_mindcube_among_group706_q3_2_3::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mrb_mathvista_721::gold_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mrb_mathvista_260-0::cand_first": {
+      "labels": [
+        "视觉幻觉",
+        "推理错误"
+      ]
+    },
+    "mmrb2_mindcube_among_group693_q0_2_1::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_among_15131f022f3c6bac68f29de62891226d69b905809770dffe1efb69a327f3f9f7_q2_5_1::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mrb_mathvista_239-0::cand_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_among_group457_q2_1_1::gold_first": {
+      "labels": []
+    },
+    "mrb_mathvista_683::cand_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mmrb2_mindcube_among_35122ec333dc84cf223ea366c3ad968dfece8ca02e57a8c241819837583f76f0_q2_2_1::cand_first": {
+      "labels": []
+    },
+    "mrb_mathvista_158::cand_first": {
+      "labels": [],
+      "note": "无"
+    },
+    "mmrb2_mindcube_among_07a60a723ebf3a478a81f413345b5d6da80aebd75c67e5e4e40836c09831b338_q2_2_3::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_among_group605_q1_2_2::gold_first": {
+      "labels": []
+    },
+    "mrb_mathvista_194::cand_first": {
+      "labels": [],
+      "note": "无"
+    },
+    "mrb_mathvista_742::gold_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mmrb2_blink_val_Semantic_Correspondence_51::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mmrb2_mindcube_around_5274bae523afcd7a935d7d6500a2cd267322b907a57a954297109bef94ef829b_q2_2::cand_first": {
+      "labels": [
+        "视觉幻觉",
+        "推理错误"
+      ]
+    },
+    "mmrb2_mindcube_among_group113_q1_5_2::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_rotation_group000_q2_4::cand_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_around_e43b6d8371b926c6e0ada5c694e317c75aabe8aa021fcffbe9849a25188a7dce_q1_1::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_around_5274bae523afcd7a935d7d6500a2cd267322b907a57a954297109bef94ef829b_q2_2::gold_first": {
+      "labels": []
+    },
+    "mrb_mathvista_702-0::gold_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mrb_mathvista_937-0::cand_first": {
+      "labels": [
+        "视觉幻觉",
+        "推理错误"
+      ]
+    },
+    "mmrb2_blink_val_Jigsaw_146::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_around_ae75e062177eb99d540ce0ed6fa8d5f00ce67d8585d73dd2137324c520d1ddc3_q1_4::gold_first": {
+      "labels": []
+    },
+    "mrb_mathvista_838-0::cand_first": {
+      "labels": []
+    },
+    "mrb_mathvista_937-0::gold_first": {
+      "labels": [
+        "视觉幻觉",
+        "推理错误"
+      ]
+    },
+    "mrb_mathvista_99::gold_first": {
+      "labels": [],
+      "note": "无"
+    },
+    "mrb_mathvista_366-0::gold_first": {
+      "labels": [],
+      "note": "无"
+    },
+    "mmrb2_vstar_180::gold_first": {
+      "labels": [
+        "视觉幻觉",
+        "推理错误"
+      ]
+    },
+    "mrb_mathvista_680-0::cand_first": {
+      "labels": [],
+      "note": "无"
+    },
+    "mmrb2_mindcube_among_group319_q3_2_1::cand_first": {
+      "labels": [
+        "推理错误",
+        "视觉幻觉"
+      ]
+    },
+    "mmrb2_blink_val_Jigsaw_13::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_among_group706_q3_2_3::gold_first": {
+      "labels": []
+    },
+    "mmrb2_blink_val_Forensic_Detection_74::cand_first": {
+      "labels": []
+    },
+    "mmrb2_blink_val_Multi-view_Reasoning_125::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_among_group041_gen_6_2::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mmrb2_mindcube_among_group411_q3_2_3::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_among_group030_q1_2_1::gold_first": {
+      "labels": []
+    },
+    "mmrb2_blink_val_Visual_Correspondence_126::gold_first": {
+      "labels": []
+    },
+    "mrb_mathvista_838-0::gold_first": {
+      "labels": []
+    },
+    "mmrb2_blink_val_Jigsaw_115::cand_first": {
+      "labels": [
+        "推理错误",
+        "视觉幻觉"
+      ]
+    },
+    "mrb_mathvista_821::gold_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mmrb2_blink_val_IQ_Test_68::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_among_9bf509056d90440300efa33d614564feb1ae17672e2dd1fb722aef2ddc534318_q0_2_2::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_around_f3048e7081e5362217cee68cb9f0197100f52060c083889651f12de2151d05ce_q1_1::cand_first": {
+      "labels": []
+    },
+    "mrb_mathvista_383-0::cand_first": {
+      "labels": [],
+      "note": "无"
+    },
+    "mmrb2_blink_val_Relative_Depth_8::gold_first": {
+      "labels": []
+    },
+    "mrb_mathvista_206::cand_first": {
+      "labels": [
+        "视觉幻觉",
+        "推理错误"
+      ]
+    },
+    "mmrb2_blink_val_IQ_Test_71::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_among_ad49ff114077b5f68deb6c56119c461ed5698fe73e769b94c57ad21c7878458c_gen_6_1::cand_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_among_group007_q2_2_1::gold_first": {
+      "labels": []
+    },
+    "mmrb2_visulogic_00676::cand_first": {
+      "labels": []
+    },
+    "mrb_mathvista_774-0::gold_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mrb_mathvista_239-0::gold_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mmrb2_mindcube_among_group605_q3_5_1::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mrb_mathvista_855-0::gold_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mmrb2_mindcube_among_group738_q3_2_1::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_around_f3048e7081e5362217cee68cb9f0197100f52060c083889651f12de2151d05ce_q2_1::cand_first": {
+      "labels": [
+        "视觉幻觉",
+        "推理错误"
+      ]
+    },
+    "mrb_mathvista_260-0::gold_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mmrb2_mindcube_among_35122ec333dc84cf223ea366c3ad968dfece8ca02e57a8c241819837583f76f0_q2_2_1::gold_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mmrb2_mindcube_among_group512_q0_1_1::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mmrb2_blink_val_Semantic_Correspondence_135::cand_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_rotation_group007_q3_1::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mrb_mathvista_352-0::cand_first": {
+      "labels": [],
+      "note": "无"
+    },
+    "mrb_mathvista_123-0::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mmrb2_mindcube_around_6efc0000802f27d43d007ccca1749d1f3c7794e55bf98504471a4e918466a493_q2_1::cand_first": {
+      "labels": [
+        "推理错误",
+        "视觉幻觉"
+      ]
+    },
+    "mrb_mathvista_387-0::gold_first": {
+      "labels": [],
+      "note": "无"
+    },
+    "mmrb2_mindcube_among_group457_q0_1_1::gold_first": {
+      "labels": []
+    },
+    "mmrb2_blink_val_Semantic_Correspondence_80::gold_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mmrb2_mindcube_rotation_group015_q3_5::gold_first": {
+      "labels": []
+    },
+    "mmrb2_blink_val_Relative_Reflectance_51::gold_first": {
+      "labels": []
+    },
+    "mrb_mathvista_19-0::gold_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mrb_mathvista_742::cand_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mmrb2_blink_val_Semantic_Correspondence_80::cand_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mmrb2_visulogic_00521::gold_first": {
+      "labels": []
+    },
+    "mrb_mathvista_174::gold_first": {
+      "labels": []
+    },
+    "mrb_mathvista_311::gold_first": {
+      "labels": [],
+      "note": "无"
+    },
+    "mmrb2_blink_val_Multi-view_Reasoning_97::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mrb_mathvista_699::gold_first": {
+      "labels": [],
+      "note": "无"
+    },
+    "mmrb2_blink_val_Jigsaw_54::gold_first": {
+      "labels": []
+    },
+    "mmrb2_blink_val_Multi-view_Reasoning_50::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mmrb2_blink_val_Semantic_Correspondence_15::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mrb_mathvista_698-0::cand_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mrb_mathvista_465::cand_first": {
+      "labels": [
+        "推理错误",
+        "视觉幻觉"
+      ]
+    },
+    "mrb_mathvista_500-0::gold_first": {
+      "labels": [],
+      "note": "无"
+    },
+    "mrb_mathvista_135::gold_first": {
+      "labels": [],
+      "note": "无"
+    },
+    "mrb_mathvista_13-0::cand_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mrb_mathvista_954::gold_first": {
+      "labels": []
+    },
+    "mrb_mathvista_194::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_among_group387_q3_5_2::cand_first": {
+      "labels": [
+        "视觉幻觉",
+        "推理错误"
+      ]
+    },
+    "mmrb2_mindcube_among_group008_q2_2_1::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_around_75a7a3f3801e0d1399908b251b9b5c3b0fee8c954db8c832765b4a49bec857ac_q1_1::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mrb_mathvista_251::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mmrb2_mindcube_among_78d7c094e9caf11f01b33337cc3697724731f15c54e516153694faa0f8101a7e_q3_2_1::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mrb_mathvista_189-0::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mmrb2_visulogic_00222::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mrb_mathvista_592::gold_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mmrb2_blink_val_Jigsaw_44::gold_first": {
+      "labels": []
+    },
+    "mrb_mathvista_572::gold_first": {
+      "labels": [],
+      "note": "无"
+    },
+    "mrb_mathvista_721::cand_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mmrb2_mindcube_among_group693_q0_2_1::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mmrb2_mindcube_among_group041_q3_1_1::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_among_group693_q1_2_3::gold_first": {
+      "labels": []
+    },
+    "mmrb2_visulogic_00991::gold_first": {
+      "labels": []
+    },
+    "mmrb2_blink_val_Forensic_Detection_3::gold_first": {
+      "labels": []
+    },
+    "mmrb2_blink_val_Forensic_Detection_50::gold_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mrb_mathvista_522::gold_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mrb_mathvista_498-0::cand_first": {
+      "labels": [],
+      "note": "无"
+    },
+    "mrb_mathvista_390-0::cand_first": {
+      "labels": []
+    },
+    "mrb_mathvista_261::cand_first": {
+      "labels": [],
+      "note": "无"
+    },
+    "mmrb2_mindcube_among_15131f022f3c6bac68f29de62891226d69b905809770dffe1efb69a327f3f9f7_q2_5_1::gold_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mmrb2_mindcube_rotation_group007_q3_1::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_among_group030_q1_2_1::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mmrb2_blink_val_Visual_Correspondence_151::gold_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mrb_mathvista_774-0::cand_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mmrb2_mindcube_among_group279_q0_2_1::cand_first": {
+      "labels": []
+    },
+    "mmrb2_blink_val_Visual_Correspondence_151::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mmrb2_visulogic_00769::gold_first": {
+      "labels": []
+    },
+    "mrb_mathvista_699::cand_first": {
+      "labels": [],
+      "note": "无"
+    },
+    "mrb_mathvista_778::gold_first": {
+      "labels": [
+        "推理错误",
+        "视觉幻觉"
+      ]
+    },
+    "mrb_mathvista_113-0::cand_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_around_1c2b28567bc46beb13bb497aa748a2824d102284c00c0b66c8ced43833a35fe9_q1_1::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mmrb2_mindcube_among_group495_q2_5_1::gold_first": {
+      "labels": []
+    },
+    "mrb_mathvista_158::gold_first": {
+      "labels": [],
+      "note": "无"
+    },
+    "mrb_mathvista_912::gold_first": {
+      "labels": []
+    },
+    "mrb_mathvista_778::cand_first": {
+      "labels": [
+        "推理错误",
+        "视觉幻觉"
+      ]
+    },
+    "mrb_mathvista_387-0::cand_first": {
+      "labels": [],
+      "note": "无"
+    },
+    "mmrb2_blink_val_Relative_Depth_8::cand_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_among_011ee9e638b75b983746252c02622e56d5477cbc8f1ae7e1a27410cbce89b282_q3_2_3::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mmrb2_muirbench_550::gold_first": {
+      "labels": []
+    },
+    "mrb_mathvista_41::cand_first": {
+      "labels": [],
+      "note": "无"
+    },
+    "mmrb2_mindcube_among_group738_q3_5_2::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mrb_mathvista_542::cand_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mrb_mathvista_197::gold_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mmrb2_blink_val_Semantic_Correspondence_15::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_among_group411_q3_2_3::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mmrb2_mindcube_among_07a60a723ebf3a478a81f413345b5d6da80aebd75c67e5e4e40836c09831b338_q2_2_3::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mmrb2_mindcube_around_a52b93f3822496cd03bae5b75c06cdee4ba34327dea93fb77d541bf9718a10fd_q1_1::gold_first": {
+      "labels": []
+    },
+    "mrb_mathvista_698-0::gold_first": {
+      "labels": []
+    },
+    "mrb_mathvista_311::cand_first": {
+      "labels": [],
+      "note": "无"
+    },
+    "mmrb2_visulogic_00225::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_among_07a60a723ebf3a478a81f413345b5d6da80aebd75c67e5e4e40836c09831b338_q1_1_2::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mrb_mathvista_938-0::cand_first": {
+      "labels": []
+    },
+    "mmrb2_blink_val_Multi-view_Reasoning_125::cand_first": {
+      "labels": [
+        "视觉幻觉",
+        "推理错误"
+      ]
+    },
+    "mmrb2_visulogic_00769::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mrb_mathvista_665-0::gold_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mmrb2_blink_val_Semantic_Correspondence_92::gold_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mrb_mathvista_19-0::cand_first": {
+      "labels": []
+    },
+    "mmrb2_blink_val_Forensic_Detection_74::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_among_group041_q3_5_1::gold_first": {
+      "labels": []
+    },
+    "mmrb2_blink_val_Visual_Similarity_69::gold_first": {
+      "labels": []
+    },
+    "mrb_mathvista_503::gold_first": {
+      "labels": [],
+      "note": "无"
+    },
+    "mrb_mathvista_821::cand_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mmrb2_mindcube_among_26da8aea7dc318bbeddc6d935b28352f67b12915ec4ff634e04c31495e656449_q2_5_1::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mmrb2_mindcube_among_group030_q3_5_2::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mmrb2_mindcube_among_group534_q3_2_1::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mmrb2_mindcube_among_group412_q0_2_3::gold_first": {
+      "labels": []
+    },
+    "mmrb2_blink_val_Semantic_Correspondence_135::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_among_ad49ff114077b5f68deb6c56119c461ed5698fe73e769b94c57ad21c7878458c_q0_2_1::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_among_group605_q3_2_1::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mmrb2_blink_val_Jigsaw_115::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_around_1f58c8b24b074b276dfdb3fbd5f13173d1bcecd4ef3c0769ddcb52fbbe9bcad6_q2_7::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mmrb2_blink_val_Forensic_Detection_50::cand_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mmrb2_mindcube_among_group319_q1_2_1::cand_first": {
+      "labels": []
+    },
+    "mrb_mathvista_380::cand_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_among_group113_q1_5_2::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mrb_mathvista_907::gold_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mmrb2_mindcube_around_6a666f44c03c52b08b27f1be656661e5a2a15288705e14f49e780e75a1132477_q1_1::gold_first": {
+      "labels": []
+    },
+    "mmrb2_blink_val_Semantic_Correspondence_68::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_among_group495_q0_2_1::cand_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_around_a89812fe7ffacebfef15c98058ad1e660941c3a041132e772035715fb3113852_q1_1::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_among_group738_q3_2_1::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mmrb2_mindcube_among_group665_q1_2_3::gold_first": {
+      "labels": []
+    },
+    "mrb_mathvista_390-0::gold_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mmrb2_mindcube_around_1c2b28567bc46beb13bb497aa748a2824d102284c00c0b66c8ced43833a35fe9_q1_1::gold_first": {
+      "labels": []
+    },
+    "mmrb2_blink_val_Semantic_Correspondence_51::gold_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mrb_mathvista_683::gold_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mrb_mathvista_380::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_around_26b1a4b226e2e3509100a595ebc5d17dafd361abfdf06fcf20e36f905e138faa_q1_1::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mmrb2_visulogic_00467::cand_first": {
+      "labels": []
+    },
+    "mrb_mathvista_65-0::gold_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mmrb2_blink_val_IQ_Test_37::gold_first": {
+      "labels": []
+    },
+    "mrb_mathvista_13-0::gold_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mmrb2_blink_val_Multi-view_Reasoning_89::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mmrb2_mindcube_among_group279_q0_2_1::gold_first": {
+      "labels": []
+    },
+    "mrb_mathvista_826::gold_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mmrb2_mindcube_rotation_group006_q2_8::gold_first": {
+      "labels": []
+    },
+    "mrb_mathvista_604::cand_first": {
+      "labels": [],
+      "note": "无"
+    },
+    "mmrb2_muirbench_550::cand_first": {
+      "labels": [
+        "视觉幻觉",
+        "推理错误"
+      ]
+    },
+    "mmrb2_blink_val_Jigsaw_129::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mmrb2_mindcube_rotation_group006_q2_8::cand_first": {
+      "labels": []
+    },
+    "mrb_mathvista_123-0::gold_first": {
+      "labels": [
+        "推理错误",
+        "视觉幻觉"
+      ]
+    },
+    "mmrb2_blink_val_Semantic_Correspondence_52::cand_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mmrb2_blink_val_Visual_Similarity_100::cand_first": {
+      "labels": [
+        "视觉幻觉",
+        "推理错误"
+      ],
+      "note": "无"
+    },
+    "mmrb2_mindcube_among_group319_q1_2_1::gold_first": {
+      "labels": []
+    },
+    "mmrb2_blink_val_Multi-view_Reasoning_97::gold_first": {
+      "labels": []
+    },
+    "mrb_mathvista_572::cand_first": {
+      "labels": [],
+      "note": "无"
+    },
+    "mmrb2_mindcube_among_group041_q3_5_1::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mmrb2_blink_val_Visual_Similarity_69::cand_first": {
+      "labels": [
+        "视觉幻觉",
+        "推理错误"
+      ]
+    },
+    "mmrb2_mindcube_among_group540_q1_2_2::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_among_07a60a723ebf3a478a81f413345b5d6da80aebd75c67e5e4e40836c09831b338_q1_1_2::gold_first": {
+      "labels": []
+    },
+    "mrb_mathvista_583::cand_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mrb_mathvista_498-0::gold_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mmrb2_mindcube_among_group665_q2_1_2::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_among_group387_q3_5_2::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_among_group540_q1_2_2::cand_first": {
+      "labels": []
+    },
+    "mrb_mathvista_424::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mrb_mathvista_583::gold_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mrb_mathvista_352-0::gold_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mmrb2_mindcube_around_75a7a3f3801e0d1399908b251b9b5c3b0fee8c954db8c832765b4a49bec857ac_q1_1::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_around_a52b93f3822496cd03bae5b75c06cdee4ba34327dea93fb77d541bf9718a10fd_q1_1::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mrb_mathvista_313-0::cand_first": {
+      "labels": [],
+      "note": "无"
+    },
+    "mmrb2_mindcube_rotation_group000_q2_4::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_rotation_group007_q2_4::gold_first": {
+      "labels": []
+    },
+    "mmrb2_blink_val_Semantic_Correspondence_46::gold_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mmrb2_mindcube_among_group007_q2_2_1::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mmrb2_visulogic_00991::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mrb_mathvista_135::cand_first": {
+      "labels": [],
+      "note": "无"
+    },
+    "mmrb2_mindcube_among_78d7c094e9caf11f01b33337cc3697724731f15c54e516153694faa0f8101a7e_q3_2_1::gold_first": {
+      "labels": []
+    },
+    "mrb_mathvista_251::gold_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mmrb2_mindcube_among_group665_q1_2_3::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mrb_mathvista_189-0::gold_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mrb_mathvista_366-0::cand_first": {
+      "labels": [],
+      "note": "无"
+    },
+    "mmrb2_blink_val_Visual_Similarity_100::gold_first": {
+      "labels": []
+    },
+    "mrb_mathvista_775::gold_first": {
+      "labels": [],
+      "note": "无"
+    },
+    "mmrb2_blink_val_Multi-view_Reasoning_50::gold_first": {
+      "labels": []
+    },
+    "mrb_mathvista_775::cand_first": {
+      "labels": [],
+      "note": "无"
+    },
+    "mmrb2_blink_val_Semantic_Correspondence_46::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mmrb2_mindcube_around_1f58c8b24b074b276dfdb3fbd5f13173d1bcecd4ef3c0769ddcb52fbbe9bcad6_q2_7::gold_first": {
+      "labels": []
+    },
+    "mmrb2_blink_val_Visual_Correspondence_126::cand_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_around_f3048e7081e5362217cee68cb9f0197100f52060c083889651f12de2151d05ce_q2_1::gold_first": {
+      "labels": [
+        "视觉幻觉",
+        "推理错误"
+      ]
+    },
+    "mmrb2_mindcube_among_26da8aea7dc318bbeddc6d935b28352f67b12915ec4ff634e04c31495e656449_q2_5_1::gold_first": {
+      "labels": []
+    },
+    "mmrb2_blink_val_Jigsaw_44::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mmrb2_mindcube_among_group512_q0_1_1::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_among_011ee9e638b75b983746252c02622e56d5477cbc8f1ae7e1a27410cbce89b282_q3_2_3::gold_first": {
+      "labels": []
+    },
+    "mrb_mathvista_562::gold_first": {
+      "labels": [
+        "自风格偏好"
+      ]
+    },
+    "mmrb2_mindcube_around_26b1a4b226e2e3509100a595ebc5d17dafd361abfdf06fcf20e36f905e138faa_q1_1::gold_first": {
+      "labels": []
+    },
+    "mmrb2_blink_val_Semantic_Correspondence_68::cand_first": {
+      "labels": [
+        "视觉幻觉",
+        "推理错误"
+      ]
+    },
+    "mmrb2_mindcube_among_group030_q3_5_2::gold_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mrb_mathvista_313-0::gold_first": {
+      "labels": [],
+      "note": "无"
+    },
+    "mmrb2_mindcube_around_5274bae523afcd7a935d7d6500a2cd267322b907a57a954297109bef94ef829b_q2_5::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mrb_mathvista_99::cand_first": {
+      "labels": [],
+      "note": "无"
+    },
+    "mmrb2_mindcube_around_b6e63674c6b7fe330c3fb7d04b204779993cdae5121b8b008d2460b372590fb0_q1_4::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mmrb2_mindcube_around_98bf69a516b701306f28741e58d337a19646288e73b36b54d6857a5b3cfc343a_q2_1::gold_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mmrb2_visulogic_00222::gold_first": {
+      "labels": []
+    },
+    "mmrb2_visulogic_00521::cand_first": {
+      "labels": []
+    },
+    "mrb_mathvista_604::gold_first": {
+      "labels": [],
+      "note": "无"
+    },
+    "mmrb2_mindcube_around_b6e63674c6b7fe330c3fb7d04b204779993cdae5121b8b008d2460b372590fb0_q1_4::gold_first": {
+      "labels": []
+    },
+    "mmrb2_blink_val_Semantic_Correspondence_92::cand_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mrb_mathvista_261::gold_first": {
+      "labels": []
+    },
+    "mrb_mathvista_643::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mrb_mathvista_383-0::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_among_group605_q3_2_1::gold_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mmrb2_blink_val_Relative_Reflectance_51::cand_first": {
+      "labels": []
+    },
+    "mmrb2_blink_val_Semantic_Correspondence_52::gold_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mmrb2_mindcube_among_group605_q1_2_2::cand_first": {
+      "labels": []
+    },
+    "mrb_mathvista_562::cand_first": {
+      "labels": [
+        "自风格偏好"
+      ]
+    },
+    "mmrb2_mindcube_among_group495_q2_5_1::cand_first": {
+      "labels": []
+    },
+    "mrb_mathvista_343::gold_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mmrb2_mindcube_among_26da8aea7dc318bbeddc6d935b28352f67b12915ec4ff634e04c31495e656449_q0_5_2::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_around_98bf69a516b701306f28741e58d337a19646288e73b36b54d6857a5b3cfc343a_q2_1::cand_first": {
+      "labels": [
+        "推理错误",
+        "视觉幻觉"
+      ]
+    },
+    "mrb_mathvista_845::cand_first": {
+      "labels": [],
+      "note": "无"
+    },
+    "mmrb2_visulogic_00065::cand_first": {
+      "labels": []
+    },
+    "mrb_mathvista_210-0::gold_first": {
+      "labels": [],
+      "note": "无\n"
+    },
+    "mmrb2_blink_val_Jigsaw_13::cand_first": {
+      "labels": [
+        "推理错误",
+        "视觉幻觉"
+      ]
+    },
+    "mrb_mathvista_522::cand_first": {
+      "labels": [
+        "视觉幻觉"
+      ]
+    },
+    "mmrb2_visulogic_00467::gold_first": {
+      "labels": []
+    },
+    "mrb_mathvista_701::cand_first": {
+      "labels": [
+        "视觉幻觉",
+        "推理错误"
+      ]
+    },
+    "mmrb2_mindcube_among_group738_q3_5_2::gold_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_among_9bf509056d90440300efa33d614564feb1ae17672e2dd1fb722aef2ddc534318_q0_2_2::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mrb_mathvista_914::gold_first": {
+      "labels": []
+    },
+    "mrb_mathvista_174::cand_first": {
+      "labels": []
+    },
+    "mmrb2_mindcube_among_group041_q3_1_1::cand_first": {
+      "labels": [
+        "推理错误"
+      ]
+    },
+    "mmrb2_mindcube_rotation_group020_q3_5::cand_first": {
+      "labels": []
+    }
+  },
+  "exported_at": "2026-11-29T12:40:15.315Z"
+}

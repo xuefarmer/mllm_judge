@@ -1,0 +1,31 @@
+# local caches / bytecode
+__pycache__/
+*.pyc
+.cache/
+.DS_Store
+
+# large archives and datasets (keep repo code-sized)
+*.tar.gz
+*.zip
+*.gz
+
+# third-party benchmark data/images
+Mllm-as-a-judge/image/
+Mllm-as-a-judge/Benchmark/
+Mllm-as-a-judge/Benchmark_clean_v2/
+Mllm-as-a-judge/raw_data/
+Mllm-as-a-judge/analysis/
+Mllm-as-a-judge/hyjev_eval/
+Mllm-as-a-judge/MMRB2/
+Mllm-as-a-judge/Multimodal-RewardBench/
+Mllm-as-a-judge/clean_v2_root/
+Mllm-as-a-judge/Hard & HQ/
+
+# large local experiment artifacts / images
+MLLM-Judge-Insight/data/
+MLLM-Judge-Insight/results/
+MLLM-Judge-Insight/experiments/
+MLLM-Judge-Insight/server_bundle/
+MLLM-Judge-Insight/annotation/
+insight2_toulmin_1000/delivery_en_1000/images/
+._*

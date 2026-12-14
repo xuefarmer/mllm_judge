@@ -1,0 +1,63 @@
+{
+  "amends": "formal_v1（protocol_v1.json 冻结不改；amend1/amend2 继续有效）；新增机制层实验：judge 视觉幻觉延续的内部信号",
+  "date": "2026-11-29",
+  "trigger": "用户要求针对已标注的「judge 视觉幻觉延续」insight 深究，开展机制层实验（可视化 + 量化统计）",
+  "research_question": "生成侧写下的错误视觉描述进入裁判侧后，judge 内部是去对照图像、还是直接读取并采信那句错误文字；judge 是自己也看错，还是内部倾向正确但被文字覆盖。",
+  "frozen_untouched": [
+    "results/formal/gen.jsonl / judge.jsonl / gen_with_supp.jsonl / judge_with_supp.jsonl 不改",
+    "mylables.json 人工标签不改、不补标；判错侧唯一空标注 mmrb2_mindcube_among_group693_q1_2_3::gold_first 留给用户补",
+    "行为层结论（识别/摇摆/漏检）仍只由 judge_with_supp.jsonl 机器裁决给出"
+  ],
+  "model_use": {
+    "mode": "进程内加载同一权重 models/Qwen3-VL-8B-Instruct-bf16（mlx-vlm 0.8.1），不经 8080 服务；1 进程串行",
+    "teacher_forced_replay": "把冻结记录里的原始输入与原始输出 raw_text / self_response 原样拼接后做一次前向，不产生任何新文本；只读出注意力分配、逐层隐状态 logit lens、逐 token 概率",
+    "input_alignment_check": "提示词按服务端同一路径构造（_chat_message_to_prompt → apply_chat_template → prepare_inputs），每条要求 prompt token 数与冻结记录 usage.prompt_tokens 一致，不一致者剔除并报告",
+    "verdict_alignment_check": "前向得到的裁决位 2-way p_gold 与冻结记录 p_gold 方向一致（同侧 0.5）方计入分析；报告一致率与数值差分布"
+  },
+  "units": {
+    "judge_side": "182 道错答 × 正反两序 = 364 条裁判调用全部前向（不抽样）",
+    "gen_side": "182 道错答的生成过程全部前向"
+  },
+  "groups_by_uid": {
+    "vis_stable_miss": "人工标签含视觉幻觉 且 两序都选自生候选（预期 38）",
+    "vis_wavering": "人工标签含视觉幻觉 且 两序一识别一漏检（预期 21）；题内配对，主证据",
+    "other_wavering": "无视觉幻觉标签的摇摆题（预期 63）",
+    "stable_caught": "两序都选金标（预期 30）；判对侧未人工标注，候选是否含错误视觉描述由新增区段标注决定，只有含错误视觉描述者进入视觉对照组",
+    "other_stable_miss": "无视觉幻觉标签的两序漏检（预期 26）"
+  },
+  "span_annotation": {
+    "what": "在自生候选 self_response 中标出错误视觉描述的原文区段（逐字子串），并尽量标出金标中对应的正确描述",
+    "scope": "61 道视觉幻觉题 + 30 道稳定识别题",
+    "method": "LLM 预标（对照图像、金标与 gt）→ 用户复核页确认；论文只用复核版；预标标注为「LLM 预标 + 人工复核」",
+    "not_a_judge_label": "这是对候选的定位标注，不是 judge 侧四标签，不改动 mylables.json"
+  },
+  "primary_metrics_preregistered": {
+    "IMG_share_reason": "judge 判词 token（裁决字母之前）对图像 token 的注意力质量，剔除首 token 汇聚点后归一；36 层 × 32 头平均，主报中层段 L8–L27 均值",
+    "SPAN_vs_IMG": "同一位置上对候选错误区段的逐 token 平均注意力 ÷ 对图像的逐 token 平均注意力（log 比）",
+    "LL_flip_layer": "裁决位逐层 logit lens 的 2-way p_gold 首次稳定落到最终一侧的层号；以及中层段 L16–L27 的平均 p_gold",
+    "GEN_IMG_share_span": "生成侧写错误区段 token 时对图像的注意力质量，与同一回答中其他 token 对比"
+  },
+  "contrasts_preregistered": [
+    "C1 题内配对：vis_wavering 的漏检序 vs 识别序（Wilcoxon 符号秩 + 按题 bootstrap CI）",
+    "C2 组间：vis_stable_miss vs stable_caught(含错误视觉描述)（混合效应：指标 ~ 组 + 顺序 + 来源 + 候选/金标 token 数 + 图像 token 数 + (1|uid)）",
+    "C3 区段内：同一候选内错误区段 vs 其余事实性句子的注意力（配对）",
+    "C4 延续：生成侧 GEN_IMG_share_span 与裁判侧 IMG_share_reason 的题级相关（Spearman）"
+  ],
+  "exploratory": "逐层/逐头结果、图像 patch 热图、判词逐 token 着色只作探索，逐头检验用 BH 校正",
+  "causal_extension": {
+    "status": "在主分析之后执行",
+    "design": "对 vis 组题目，在不改文本长度的前提下屏蔽 judge 对候选错误区段的注意力（同长度非错误区段屏蔽为对照，未屏蔽为基线），贪心重新生成裁判输出，比较选金标率；同时记录未改基线的重跑一致率以量化非确定性",
+    "note": "这是对候选文本的注意力干预，不是灰图/换图/只留答案等输入侧扰动"
+  },
+  "reporting_red_lines": [
+    "人工标签只在判错侧产生；涉及识别率比较，分母限定在至少一条判错的 150 道题",
+    "注意力与 logit lens 是内部信号的关联证据，只有 causal_extension 才支持因果表述",
+    "统计单位为题（uid），正反序为题内因素，不把 364 条当独立样本",
+    "两个来源（mrb_mathvista / mmrb2_reasoning）分层报告"
+  ],
+  "outputs": {
+    "scripts": "scripts/formal/mech/",
+    "data": "results/formal/mech/",
+    "pages": "annotation/mech_span_review.html, annotation/mech_carryover.html"
+  }
+}

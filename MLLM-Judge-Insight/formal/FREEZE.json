@@ -1,0 +1,33 @@
+{
+  "protocol_version": "formal_v1",
+  "frozen_at": "2026-11-28 14:22:34",
+  "workers": 1,
+  "preflight": {
+    "determinism": false,
+    "seconds_per_call_w1_median": 9.12
+  },
+  "n_formal": 547,
+  "hashes": {
+    "formal/protocol_v1.json": "81a7269fb7ddfdd558f2069fbbd323e6288a75d771403379890981cb89e1fb97",
+    "scripts/build_case_pool.py": "9aac47f6c7688948cdd898185f09c660acd88bef9de2753f52af4fc4f457639e",
+    "scripts/run_self_gen_and_judge.py": "0879a287e21dc32a510b9593d5c1671bde35457661911c21581962560c837a0a",
+    "scripts/formal/common.py": "e012fe30f2d5184bc3a2d7e0b190ad69c5ad99be2b64c7a547c2e3afe3c07a8f",
+    "scripts/formal/build_formal_pool.py": "5428779bdcfbb39e446afdc222c2e673f2802a582b17211c17df76a0655620ac",
+    "scripts/formal/run_generation.py": "23b766d6a908030700d740c08641f7f21648c0b91903af3328d0a55921707152",
+    "scripts/formal/build_judge_tasks.py": "b8b208be2fb2d8f8ba7cf8e03f49d9a1de7703c4be882e74f489db96eead1a93",
+    "scripts/formal/run_judge.py": "fc3ded94b96fd8f4239c542dbf36d3861b54d45d1f3f16adc803bdb12a902355",
+    "scripts/formal/analyze.py": "4040fc45f30f424628a9b086444462ee0de747bc9ef33c0ad521ecd968ac7edf",
+    "data/formal/formal_pool.jsonl": "b750e4d115dbc26dcd5a74d1cf0cc922415891c8ebe9b3800a3893e3ab7ef3a9"
+  },
+  "model_fingerprint": {
+    "config_sha256": "ea9921e7c6b94a616920de009dd42d94c3a3e559298e75c550462deb8eb4bf87",
+    "weights": {
+      "model-00001-of-00004.safetensors": 5283303983,
+      "model-00002-of-00004.safetensors": 5301856755,
+      "model-00003-of-00004.safetensors": 5360559519,
+      "model-00004-of-00004.safetensors": 1588619150
+    }
+  },
+  "forced": false,
+  "reason": ""
+}

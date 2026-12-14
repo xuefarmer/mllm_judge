@@ -1,0 +1,10 @@
+{"item_id": "vlrb:RLHF-V-2563:263", "benchmark": "vlrb", "stratum": "COCO", "split": "test"}
+{"item_id": "vlrb:RLAIF-V-6786:173", "benchmark": "vlrb", "stratum": "GQA", "split": "test"}
+{"item_id": "vlrb:RLAIF-V-75171:200", "benchmark": "vlrb", "stratum": "LCS-558K", "split": "test"}
+{"item_id": "vlrb:RLAIF-V-30232:63", "benchmark": "vlrb", "stratum": "OK-VQA", "split": "test"}
+{"item_id": "vlrb:hallucination_pair-8776:715", "benchmark": "vlrb", "stratum": "POVID", "split": "test"}
+{"item_id": "vlrb:RLAIF-V-47389:122", "benchmark": "vlrb", "stratum": "TextVQA", "split": "test"}
+{"item_id": "vlrb:RLHF-V-2943:264", "benchmark": "vlrb", "stratum": "VQAv2", "split": "test"}
+{"item_id": "vlrb:RLAIF-V-55190:141", "benchmark": "vlrb", "stratum": "other", "split": "test"}
+{"item_id": "vlrb:mmmu_pro_test_Pharmacy_19:1016", "benchmark": "vlrb", "stratum": "unknown", "split": "test"}
+{"item_id": "vlrb:wildvision-battle-124:1091", "benchmark": "vlrb", "stratum": "wildvision", "split": "test"}

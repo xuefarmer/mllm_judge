@@ -1,0 +1,15 @@
+{
+  "name": "i1_global_calibration_v1",
+  "description": "Single global standardization and threshold for I1; no per-question-type thresholds, no model training.",
+  "source": "validation/results/full_results.jsonl + full_prefill.jsonl, n=4102 (non-parse-failed, joined)",
+  "features": {
+    "conf": "answer top2_margin (log-probability margin)",
+    "vis": "log(prefill_selectivity), selectivity=1 means uniform attention"
+  },
+  "conf_mean": 17.234039287745933,
+  "conf_std": 4.999447592123004,
+  "log_vis_mean": 2.262839571515618,
+  "log_vis_std": 0.22289886768326891,
+  "threshold": 0.0,
+  "score": "z_conf + z_vis"
+}
