@@ -59,3 +59,170 @@ judge_insight_package_20261201
   （机制层注意力张量与开发集图片已移入补充包）
   预标备份、冒烟备份、本地中止的部分读数、运行日志
 ```
+
+---
+
+# 当前项目复现说明（代码、数据、探针）
+
+> 说明：上面的 2026-12-01 打包说明保留；下面的内容是当前 `insight2_eval/` 与 `judge_runs/` 的复现入口。第三方 benchmark 数据、图片和模型权重没有提交进 Git，需按本机路径准备。
+
+## 环境
+
+- Python：`/media/data2/xuejj/anaconda3/envs/qwen3/bin/python`
+  - transformers 4.57.6，torch 2.6.0+cu124
+- 模型：`/media/data6/xuejj/Qwen3-VL-4B-Thinking`（HF / ModelScope 权重，不在仓库中）
+- 单卡显存按 16GB 预算；脚本用 `--gpu` 指定卡号。
+- 运行前如在别的机器：修改 `insight2_eval/direct_judge_eval.py` 里的
+  `DATA_ROOT = Path("/media/data6/xuejj/mllm_as_a_judge/data")`
+  或建立同名目录/软链接。
+
+## 仓库内容
+
+- `insight2_eval/`：当前评测脚本
+  - `direct_judge_eval.py`：四个 judge benchmark 的 direct judge（`nothink` / `think` / `think_i2`）
+  - `sample_judge_subset.py`：按题型/来源分层抽样，生成 `judge_runs/subset_v0.jsonl`
+  - `check_i2_probe.py`：检查 `think_i2` 探针的 triples / units / 原始 response 是否正确进入 prompt
+  - `eval_toulmin_4b.py`、`analyze_toulmin_predictions.py`、`run_toulmin_full.sh`：Toulmin 1000 六字段补齐
+  - `i1_global_calibration.json`：历史 I1 全局校准文件；当前主实验不用 I1，可不加载
+- `judge_runs/`：当前分层子集 manifest 和 `vlrb` 探针输出/历史输出
+- `handoff-20261212-233009/`：handoff 脚本与说明（含 2026-12-12 的 pipeline 代码）
+- `insight2_toulmin_1000/delivery_en_1000/`：`full.jsonl`、`blind.jsonl`、`six_field_4b.jsonl` 等 JSONL；图片目录不入库
+- `MLLM-Judge-Insight/scripts/`、`Mllm-as-a-judge/scripts/`：已有 insight/评测脚本（对应第三方数据仍不入库）
+
+## Benchmark 数据准备（不在 Git 中）
+
+`direct_judge_eval.py` 默认从：
+
+```text
+/media/data6/xuejj/mllm_as_a_judge/data/
+```
+
+读取以下四个 benchmark：
+
+| benchmark | 本地文件 | 规模 | 说明 |
+|---|---|---:|---|
+| MLLM-as-a-Judge | `MLLM-as-a-Judge/Benchmark/{pair,score,batch}.jsonl` + `MLLM-as-a-Judge/image/` | pair 7,756；score 5,719；batch 1,469 | pair 标签含 `A/B/C/None`；score 为 1–5；batch 为 `human` 排序串（如 `CDAB`） |
+| VL-RewardBench | `VL-RewardBench/data/test-00000-of-00001.parquet` | 1,247 | 单图 pairwise，`human_ranking`；项目页 https://vl-rewardbench.github.io |
+| MMRB2 | `MMRB2/{edit,interleaved,reasoning,t2i}/test-*.parquet` | 每个 config 1,000 | 多图/interleaved；图片已嵌入 parquet；论文 https://arxiv.org/abs/2512.16899 ，代码 https://github.com/facebookresearch/MMRB2 |
+| Multi-Crit | `Multi-Crit/files/multi-crit-{openEnded,reasoning}-flatten.jsonl` + `images.zip` | open_ended 1,000；reasoning 425 | 脚本直接读 `images.zip` 中的 `image_path`；带 `criterion` 和 pairwise `preference` |
+
+第三方 benchmark 数据遵守各自许可；仓库不重新分发数据和图片，建议保持私有。
+
+### 分层抽样背景
+
+`sample_judge_subset.py` 默认生成 `judge_runs/subset_v0.jsonl`（1,600 条）：
+
+| 数据集/任务 | 抽样数 | 分层 |
+|---|---:|---|
+| VL-RewardBench | 300 | `query_source` 合并类别 |
+| MLLM-as-a-Judge pair | 300 | `original_dataset` top-10 + other |
+| MLLM-as-a-Judge score | 200 | 同上 |
+| MLLM-as-a-Judge batch | 100 | 同上 |
+| MMRB2 | 400 | 4 个 config 各 100，config 内按 `prompt_source` |
+| Multi-Crit | 300 | open_ended 200 + reasoning 100，按 `criterion` |
+
+复现抽样：
+
+```bash
+cd /media/data6/xuejj/mllm-judge-insight/insight2_eval
+PY=/media/data2/xuejj/anaconda3/envs/qwen3/bin/python
+$PY sample_judge_subset.py --out ../judge_runs/subset_v0.jsonl --seed 42
+```
+
+## 当前主实验配置
+
+当前只跑三种配置（不含 no-think 之外的 I1）：
+
+```text
+nothink    : forced </think>，直接 judge
+think      : 正常 think judge，受 --think-budget 控制
+think_i2   : I2 两步（per-response triples -> Q/R/B，no-think）+ 最终 judge（看原始 response + 六字段）
+```
+
+I2 当前实现（`direct_judge_eval.py`）：
+
+1. 每个 Response 单独提取最多 **3 个最重要**的 Toulmin triples（D/W/C），no-think JSON；
+2. 每个 Response 单独填 Qualifier/Rebuttal/Backing，no-think JSON；
+3. 最终 judge 的输入包含：Question/Image、**原始 Response A/B 全文**、每个 Response 的六字段 units；
+4. 只有最终 judge 开 think，受 `--think-budget` 和 `--answer-max-new-tokens` 控制；
+   如果 think 到预算仍无显式 `Answer:`，会追加 `</think>\n\nAnswer:` 强制收尾，并记录 `think_budget_hit`。
+
+运行探针示例（`vlrb_smoke10.jsonl` 是分层抽出的 10 条 VLRB）：
+
+```bash
+cd /media/data6/xuejj/mllm-judge-insight/insight2_eval
+PY=/media/data2/xuejj/anaconda3/envs/qwen3/bin/python
+
+$PY direct_judge_eval.py \
+  --benchmark vlrb \
+  --modes nothink,think,think_i2 \
+  --gpu 6 \
+  --max-new-tokens 1024 \
+  --think-budget 1024 \
+  --answer-max-new-tokens 96 \
+  --nothink-max-new-tokens 96 \
+  --ids-file ../judge_runs/vlrb_smoke10.jsonl \
+  --output ../judge_runs/vlrb_modes3.jsonl
+```
+
+只跑 `think_i2` 探针并检查：
+
+```bash
+$PY direct_judge_eval.py --benchmark vlrb --modes think_i2 --gpu 6 \
+  --max-new-tokens 1024 --think-budget 1024 --answer-max-new-tokens 96 \
+  --ids-file ../judge_runs/vlrb_smoke10.jsonl \
+  --output ../judge_runs/vlrb_think_i2_probe10.jsonl
+
+$PY check_i2_probe.py --pred ../judge_runs/vlrb_think_i2_probe10.jsonl
+```
+
+探针输出中重点字段：
+
+- `toulmin_triples`：step1 提取/重写出的 A/B 三元组（最多 3）；
+- `toulmin`：step2 填好的 A/B 六字段 units；
+- `i2_triples_count`、`i2_units_count`；
+- `i2_original_in_prompt`、`i2_prompt_chars`；
+- `think_budget_hit`、`n_gen_tokens`、`truncated`；
+- `pred` / `gold` / `correct`。
+
+## Toulmin 1000 数据
+
+- 数据文件：`insight2_toulmin_1000/delivery_en_1000/full.jsonl`（1,000 条）、`blind.jsonl`
+- 图片未入库，需要时从本地原始 zip `Insight2_最终英文版_1000条.zip` 解压到
+  `insight2_toulmin_1000/delivery_en_1000/images/`
+- 六字段补齐：
+
+```bash
+cd /media/data6/xuejj/mllm-judge-insight/insight2_eval
+bash run_toulmin_full.sh          # 默认 JSON_ONLY=1，no-think 填三字段
+# 或
+$PY eval_toulmin_4b.py --data ../insight2_toulmin_1000/delivery_en_1000/full.jsonl \
+  --model /media/data6/xuejj/Qwen3-VL-4B-Thinking --gpu 6 \
+  --output ../insight2_toulmin_1000/delivery_en_1000/six_field_4b.jsonl
+
+$PY analyze_toulmin_predictions.py \
+  --pred ../insight2_toulmin_1000/delivery_en_1000/six_field_4b.jsonl
+```
+
+## I1 验证集（不随本仓库提交）
+
+此前 4,427 条短问答验证集位于：
+
+```text
+/media/data6/xuejj/mllm_as_a_judge/validation/set/manifest.jsonl
+/media/data6/xuejj/mllm_as_a_judge/validation/set/images/
+```
+
+由 `mllm_as_a_judge` 侧的 `scripts/reader_signals/` 与 `scripts/build_validation/` 生成/使用：
+CountBench 488、CV-Bench 1,197、DocVQA 1,746、DAQUAR 996。当前主实验不使用 I1，
+`direct_judge_eval.py` 的 `think_i1` / `think_i1i2` 仅保留为历史模式，主实验只跑
+`nothink` / `think` / `think_i2`。
+
+## 历史输出提示
+
+`judge_runs/` 下的 `vlrb_think_i2_probe10_v2.jsonl`、`v3`、`v4` 包含历史版本输出：
+
+- `v2` 的 `pred=None` 是旧 `Answer:` 收尾 bug；
+- `v3` 只有 1 条有效 seed 记录；
+- `v4` 是旧 prompt / 500-char caps / 4 units 的历史探针；
+- `v5` 为后续版本，请以带 `think_budget_hit` 和最新 `toulmin_triples` 字段的输出为准。
