@@ -226,3 +226,83 @@ CountBench 488、CV-Bench 1,197、DocVQA 1,746、DAQUAR 996。当前主实验不
 - `v3` 只有 1 条有效 seed 记录；
 - `v4` 是旧 prompt / 500-char caps / 4 units 的历史探针；
 - `v5` 为后续版本，请以带 `think_budget_hit` 和最新 `toulmin_triples` 字段的输出为准。
+
+---
+
+# 明天实验计划（2026-12-16 更新）
+
+详细背景见 `EXPERIMENT_PLAN.md`，这里只列明天优先要跑的实验和决策点。
+
+## Insight 2：先跑 judge 主实验
+
+### 1. 10 条 matched smoke
+
+同一批 10 条 VLRB，跑：
+
+```text
+think
+think_i2
+```
+
+当前 `think_i2` 设置：每 response 最多 3 个 Toulmin triples、no-think 填 Q/R/B、最终 judge 看原始 Response A/B + 六字段、think budget 1024。检查 `parse_fail`、`truncated`、`think_budget_hit`、`think` vs `think_i2` 的 flip。
+
+### 2. 四个 benchmark 的 task adapter smoke
+
+每种任务先跑 5–10 条：
+
+- MLLM pair / score / batch
+- VL-RewardBench
+- MMRB2 **reasoning only**
+- Multi-Crit open / reasoning
+
+重点检查 score 的 1–5 parser、batch 的排序 parser、MMRB2 多图、Multi-Crit criterion、以及 `toulmin_triples` / `toulmin` / `i2_original_in_prompt`。
+
+### 3. 四 benchmark 中等规模对比
+
+adapter 全部通过后，跑 `think` vs `think_i2`，每个任务约 100 条，同一批 items、同一 prompt、同一 budget。统计 accuracy、flip、rescued/harmed、`think_budget_hit`、`i2_units_count`。如果 100+ 条没有稳定提升，先调整 I2 输入，不要直接扩全量。
+
+## Insight 1：做线性 probe 决策实验
+
+`item-e2e` 的 top-k/evidence selection 是 I1 给 judge 选证据的实验，不是 probe 实验，明天先不跑。
+
+### 4. 构建 probe 数据
+
+用 5,027 条短 QA（4,427 validation + 600 fresh holdout）：
+
+- reader no-think 短答；
+- exact/F1 对 gold，得到 `y=1/0`；
+- 保存 `first_answer_top2_margin`、`answer_mean_logprob`、`prefill_selectivity`、`prefill_image_share`；
+- 提取最后一个 pre-answer token 的 hidden state，层 12–24；
+- 记录/排除 abstain、truncated；
+- 先 100 条 pilot 验证 hidden state 提取和内存，再跑全量。
+
+### 5. 对比是否值得训练 linear probe
+
+在 image-disjoint train/val/test 上比较：
+
+1. `logits_only`
+2. `attention_only`
+3. `logits + attention` 逻辑回归
+4. `linear probe(hidden state)`（Brier loss）
+5. `linear probe(hidden) + logits/attention`
+6. `question_only hidden` vs `question+image hidden` 对照
+
+指标：AUROC、ECE/Brier、risk–coverage、leave-one-dataset-out。
+
+决策点：
+
+- probe 只在训练域好、跨数据集不涨：不训练 probe；
+- probe 在 held-out 明显超过 logits-only / attention-only：才进入正式训练；
+- 否则 I1 只保留 continuous score / risk–coverage，不设硬阈值。
+
+## 明天明确不做
+
+- 不跑 `scope100` 的 top-k evidence 实验；
+- 不按题型/benchmark 分别定阈值；
+- 不用 HY4 API（当前没有 key）：probe 标签用短 QA gold，judge 标签用 benchmark gold；
+- MMRB2 只做 reasoning，不做 edit / interleaved / t2i。
+
+## 明天结束要回答
+
+1. Insight 2：`think_i2` 相比 `think` 在四 benchmark 上是否有稳定 flip/提升？
+2. Insight 1：linear probe 是否值得训练，还是 logits/attention 的连续信号已经够用？
