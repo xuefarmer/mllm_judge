@@ -64,7 +64,26 @@ judge_insight_package_20261201
 
 # 当前项目复现说明（代码、数据、探针）
 
-> 说明：上面的 2026-12-01 打包说明保留；下面的内容是当前 `insight2_eval/` 与 `judge_runs/` 的复现入口。第三方 benchmark 数据、图片和模型权重没有提交进 Git，需按本机路径准备。
+> 说明：上面的 2026-12-01 打包说明保留。当前实验状态与下一轮决策以[远程续跑](#2026-12-16-远程续跑)为准；更早的环境、输出与计划保留作历史参考。
+
+## 2026-12-16 远程续跑
+
+本轮结论见 [`EXPERIMENT_PLAN.md`](EXPERIMENT_PLAN.md#最新远程交接2026-12-16-晚)。I1 的本地证据对照、25 题 HY 对照与 I2 的旧四臂均已完成。I1 不用校准集；I2 的下一轮推理关系 × 核验对照尚未上线。
+
+**I1：** 通过有权限的方式迁移本地 I1 产物，不要把模型、图片、含题目或回答正文的原始输出、隐状态或凭据提交到 Git。运行入口读 `i1_joint100/` 的 `samples.jsonl`（及其引用的图片）、`local4b_extractions.jsonl`、`i1_joint_judgments.jsonl`、`i1_joint_judgments_logprob.jsonl`、`joint_probe/probe_features.jsonl`，可选 `joint_probe/` 下的 hidden 文件、`hy_evidence.jsonl` 和 `hy_probe_labels.jsonl`。可用 `--i2-results` 指向另行迁移的 I2 四臂原始输出，或直接读本文链接的汇总。若要精确续跑既有未完成的任务，还需迁移该任务的 `plan.json` 和 `judgments.jsonl`，并保持脚本、配置及冻结模型路径不变；环境或模型路径变化时使用新的输出目录。
+
+```bash
+bash insight2_eval/run_i1_tonight.sh \
+  --run-dir /path/to/i1_joint100 \
+  --vlrb-parquet /path/to/data/VL-RewardBench/data/test-00000-of-00001.parquet \
+  --model /path/to/Qwen3-VL-4B-Thinking --device npu:2 --dry-run
+```
+
+预检通过后去掉 `--dry-run` 启动；只汇总可改成 `--report-only`。用 `--out-dir` 指定输出，默认 `judge_runs/i1_tonight/`；报告是 `report.json`。NPU 使用匹配版本的 `torch_npu` 与 Ascend 驱动，若系统未加入驱动库目录，按机器配置补 `LD_LIBRARY_PATH`；CUDA 可用 `--device cuda:0`。默认不发 HY 请求；只有显式传 `--refresh-hy-evidence N` 或 `--refresh-hy-labels N` 才尝试补采，密钥仅通过 `HY4_API_KEY` 环境变量提供。使用一键入口处理历史缓存问题，不用旧的独立 HY Judge 臂汇总代替审计报告。
+
+I1 三臂机制实验另需 `--mmrb2-reasoning`（原始 parquet）、`--reviewed-facts`（独立复核的关键与无关事实）、`--excluded-pair-ids`（已见题清单）。加 `--require-mechanism` 使数据未齐时直接停止，不把 HY 诊断当作机制实验。复核文件格式见 `--help`。
+
+**I2：** `judge_runs/vlrb_i2_struct100_manifest.jsonl` 是旧四臂的公开基准 ID 题单，不含题目正文和图片。`direct_judge_eval.py --help` 支持 `--ids-file`、`--data-root`、`--model`、`--device`，以及 `--modes think,i2_toulmin_struct,i2_flat_ctrl,i2_shuffled_ctrl`。复测旧设置：`--benchmark vlrb --think-budget 1536 --swap-half`，用新的 `--output`。下一轮首错定位仍需另行恢复推理题池和既有首错标注。
 
 ## 环境
 

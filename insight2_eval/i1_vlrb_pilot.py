@@ -374,6 +374,13 @@ def extract_local(args):
             print(sample["sample_id"], counts, flush=True)
 
 
+class HYHTTPError(RuntimeError):
+    def __init__(self, response):
+        super().__init__(f"HY returned HTTP {response.status_code}")
+        self.status = response.status_code
+        self.retry_after = response.headers.get("Retry-After")
+
+
 def hy_json(key, system, payload, image_path=None, max_tokens=768):
     import requests
 
@@ -400,7 +407,7 @@ def hy_json(key, system, payload, image_path=None, max_tokens=768):
             timeout=(10, 120), allow_redirects=False,
         )
         if response.status_code != 200:
-            raise RuntimeError(f"HY returned HTTP {response.status_code}")
+            raise HYHTTPError(response)
         data = response.json()
         choice = data["choices"][0]
         finish = choice.get("finish_reason")
@@ -890,7 +897,10 @@ def e2e_judge(args, runtime, system, content):
     if not rendered.rstrip().endswith(expected):
         raise ValueError(f"Could not confirm {args.judge_mode} Judge prefix")
     image_size = {**processor.image_processor.size, "longest_edge": args.max_pixels}
-    inputs = processor(text=[rendered], images=[content[0]["image"]],
+    images = [part["image"] for part in content if part["type"] == "image"]
+    if not images:
+        raise ValueError("Judge input has no image")
+    inputs = processor(text=[rendered], images=images,
                        images_kwargs={"size": image_size}, return_tensors="pt").to(model.device)
 
     def generate(batch, budget):
@@ -906,6 +916,8 @@ def e2e_judge(args, runtime, system, content):
     thought, closed, final = text.partition("</think>")
     stats = {"nonempty_thinking": bool(thought.strip()), "natural_close": bool(closed),
              "answer_continuation": False, "first_stage_tokens": len(ids)}
+    if getattr(args, "keep_judge_text", False):
+        stats.update(raw_generation=text, judge_input_tokens=int(inputs["input_ids"].shape[1]))
     if closed and parse_choice(final) is not None:
         return final.strip(), stats
 

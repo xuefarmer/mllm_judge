@@ -23,6 +23,7 @@ import io
 import json
 import math
 import os
+import random
 import re
 import time
 import zipfile
@@ -53,6 +54,10 @@ SYSTEM_PROMPT_I2 = (
     "(D/W/C plus Qualifier/Rebuttal/Backing). The Toulmin analyses are "
     "auxiliary evidence; the original responses are authoritative. You may "
     "reason first. End with exactly one line: Answer: A or Answer: B."
+)
+I2_JUDGE_GUIDANCE = (
+    " Reason briefly about the decisive difference between the responses; "
+    "do not restate the analyses, and do not discuss the task of judging."
 )
 
 DATA_ROOT = Path("/media/data6/xuejj/mllm_as_a_judge/data")
@@ -105,6 +110,46 @@ TOULMIN_FILL_SYSTEM = (
     "Do not solve the original problem. Return ONLY JSON: "
     '{"units":[{"D":"...","W":"...","C":"...","Qualifier":"...",'
     '"Rebuttal":"...","Backing":"..."}]}'
+)
+
+
+TOULMIN_FILL_INDEX_SYSTEM = (
+    "You fill the last three Toulmin fields for each numbered triple given in the "
+    "user message. Do NOT repeat D, W or C. Emit exactly one object per triple, "
+    "in the same order, with its 1-based index.\n"
+    "- Q (Qualifier): certain if W alone entails C; approximate if W supports C "
+    "with a routine assumption; possible if plausible but a required condition "
+    "is unstated; unsupported if W is the wrong rule/operation; empty if unclear.\n"
+    "- R (Rebuttal): one concrete failing condition or exception, or empty.\n"
+    "- B (Backing): what support W needs or what is missing, or empty.\n"
+    "R and B may both be nonempty. Do not solve the original problem. "
+    "Return ONLY JSON: {\"fields\":[{\"i\":1,\"Q\":\"...\",\"R\":\"...\",\"B\":\"...\"}]}"
+)
+TOULMIN_NO_VISUAL_RULE = (
+    " Do not introduce new visual facts, do not assert what the image shows, "
+    "and do not state which candidate is better. R and B must describe the "
+    "inference's conditions or missing support, not add a verdict."
+)
+
+# Recommended: think_i2_fillindex. The other modes are paired ablations.
+I2_MODES = {
+    "think_i2": {},
+    "think_i2_compact": {"compact": True},
+    "think_i2_fillindex": {"fill_index": True},
+    "think_i2_guided": {"guided": True},
+    "think_i2_best": {"fill_index": True, "guided": True},
+    "i2_toulmin_struct": {"fill_index": True, "no_visual_fill": True, "material": "full"},
+    "i2_flat_ctrl": {"fill_index": True, "no_visual_fill": True, "material": "flat"},
+    "i2_shuffled_ctrl": {"fill_index": True, "no_visual_fill": True, "material": "shuffled"},
+}
+
+
+TOULMIN_COMPACT_FIELDS = {
+    "D": "D", "W": "W", "C": "C", "Q": "Qualifier", "R": "Rebuttal", "B": "Backing",
+}
+TOULMIN_COMPACT_LEGEND = (
+    " Toulmin units use D (data), W (warrant), C (claim), Q (qualifier), "
+    "R (rebuttal), and B (backing). Omitted fields are empty."
 )
 
 
@@ -186,6 +231,70 @@ def normalize_unit(x):
         "Rebuttal": _field(x, "Rebuttal", "rebuttal")[:150],
         "Backing": _field(x, "Backing", "backing")[:150],
     }
+
+
+def parse_index_fields(text, triples):
+    obj = parse_json_object(text)
+    rows = obj.get("fields") if isinstance(obj, dict) else None
+    if not isinstance(rows, list) or len(rows) != len(triples):
+        return None, "invalid_fields"
+    out = []
+    for i, (x, t) in enumerate(zip(rows, triples), 1):
+        if not isinstance(x, dict) or x.get("i") != i:
+            return None, "invalid_index"
+        if any(not isinstance(x.get(k, ""), str) for k in ("Q", "R", "B")):
+            return None, "invalid_fields"
+        q = x.get("Q", "").strip().lower()
+        out.append({"D": t["D"], "W": t["W"], "C": t["C"],
+                    "Qualifier": q if q in ("certain", "approximate", "possible", "unsupported") else "",
+                    "Rebuttal": " ".join(x.get("R", "").split())[:150],
+                    "Backing": " ".join(x.get("B", "").split())[:150]})
+    return out, "ok"
+
+
+def format_compact_units(units):
+    packed = [{short: unit[full] for short, full in TOULMIN_COMPACT_FIELDS.items()
+               if unit.get(full, "") != ""} for unit in units]
+    return json.dumps(packed, ensure_ascii=False, separators=(",", ":"))
+
+
+UNIT_FIELD_ORDER = ("D", "W", "C", "Qualifier", "Rebuttal", "Backing")
+NEUTRAL_PADDING = (
+    "The original responses are authoritative. Auxiliary notes are supplied for "
+    "context only, and neither note decides which response is better. "
+)
+
+
+def format_flat_units(units):
+    lines = [" | ".join(unit[k] for k in UNIT_FIELD_ORDER if unit.get(k))
+             for unit in units]
+    return "\n".join(lines) if lines else "(no Toulmin units)"
+
+
+def format_shuffled_units(units, seed):
+    pool = [unit[k] for unit in units for k in UNIT_FIELD_ORDER if unit.get(k)]
+    if len(pool) < 2:
+        return format_units(units)
+    rng = random.Random(seed)
+    shuffled = pool[:]
+    rng.shuffle(shuffled)
+    if len(pool) > 2 and shuffled == pool:
+        shuffled = shuffled[1:] + shuffled[:1]
+    it = iter(shuffled)
+    replica = [{k: (next(it) if unit.get(k) else "") for k in UNIT_FIELD_ORDER}
+               for unit in units]
+    return format_units(replica)
+
+
+def pad_to_text_tokens(text, target, tokenizer):
+    count = lambda s: len(tokenizer.encode(s, add_special_tokens=False))
+    if count(text) >= target:
+        return text
+    words = (NEUTRAL_PADDING * 12).split()
+    extra = []
+    while words and count(text + "\n" + " ".join(extra)) < target:
+        extra.append(words.pop(0))
+    return text + ("\n" + " ".join(extra) if extra else "")
 
 
 def format_units(units):
@@ -755,7 +864,8 @@ def build_toulmin_content(r, text):
             {"type": "text", "text": text}]
 
 
-def build_i2_judge_content(r, task, units_text):
+def build_i2_judge_content(r, task, units_text, compact=False, guided=False):
+    legend = (TOULMIN_COMPACT_LEGEND if compact else "") + (I2_JUDGE_GUIDANCE if guided else "")
     if r.get("user_content"):
         content = []
         for part in r["user_content"]:
@@ -772,7 +882,7 @@ def build_i2_judge_content(r, task, units_text):
                  "analyses to decide.")
         content.append({"type": "text", "text": extra})
         return content, (SYSTEM_PROMPT_I2 if task == "pair"
-                         else SYSTEM_PROMPT)
+                         else SYSTEM_PROMPT) + legend
     image = load_image(r["image_obj"])
     crit = r.get("criterion")
     prefix = ("Criterion: %s\n\n" % crit) if crit else ""
@@ -811,7 +921,7 @@ def build_i2_judge_content(r, task, units_text):
             units_text.get("A", ""), units_text.get("B", ""))
         system_prompt = SYSTEM_PROMPT_I2
     return [{"type": "image", "image": image},
-            {"type": "text", "text": body}], system_prompt
+            {"type": "text", "text": body}], system_prompt + legend
 
 def extract_think(text):
     if not text:
@@ -825,6 +935,7 @@ def extract_think(text):
 
 
 def main():
+    global DATA_ROOT
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--benchmark", required=True,
                     choices=["vlrb", "mllm_pair", "mllm_score",
@@ -837,8 +948,10 @@ def main():
     ap.add_argument("--modes", default="think",
                     help="comma-separated modes, e.g. nothink,think")
     ap.add_argument("--model", default="/media/data6/xuejj/Qwen3-VL-4B-Thinking")
+    ap.add_argument("--data-root", type=Path, default=DATA_ROOT)
     ap.add_argument("--output", required=True)
     ap.add_argument("--gpu", type=int, default=6)
+    ap.add_argument("--device", help="Explicit PyTorch device (e.g. npu:3); overrides --gpu")
     ap.add_argument("--dtype", default="float16",
                     choices=["float16", "bfloat16", "float32"])
     ap.add_argument("--max-new-tokens", type=int, default=512)
@@ -860,14 +973,17 @@ def main():
     ap.add_argument("--answer-max-new-tokens", type=int, default=96,
                     help="Tokens for forced final verdict after think budget")
     ap.add_argument("--nothink-max-new-tokens", type=int, default=96)
+    ap.add_argument("--swap-half", action="store_true",
+                    help="Swap resp_a/resp_b and gold for half the pair items")
+    ap.add_argument("--swap-seed", type=int, default=9109)
     args = ap.parse_args()
+    DATA_ROOT = args.data_root
 
     modes = [m.strip() for m in args.modes.split(",") if m.strip()]
     if args.mode:
         modes = [args.mode]
     for m in modes:
-        if m not in ("think", "nothink", "think_i1", "think_i1i2",
-                     "think_i2"):
+        if m not in {"think", "nothink", "think_i1", "think_i1i2", *I2_MODES}:
             raise SystemExit("unknown mode: %s" % m)
 
     if args.ids_file:
@@ -884,6 +1000,16 @@ def main():
             rows = rows[:args.limit]
     else:
         rows = load_items(args.benchmark, args.limit, args.offset)
+    if args.swap_half:
+        if args.benchmark != "vlrb":
+            ap.error("--swap-half currently supports the vlrb pair task only")
+        rng = random.Random(args.swap_seed)
+        swap_idx = set(rng.sample(range(len(rows)), len(rows) // 2))
+        for i, r in enumerate(rows):
+            r["_swapped"] = i in swap_idx
+            if r["_swapped"]:
+                r["resp_a"], r["resp_b"] = r["resp_b"], r["resp_a"]
+                r["gold"] = "B" if r["gold"] == "A" else "A"
     print("items", len(rows), "modes", modes, flush=True)
 
     import torch
@@ -911,15 +1037,21 @@ def main():
                                     dtype=v.dtype, device=v.device)], dim=1)
         return out
 
-    if args.gpu >= 0 and args.gpu >= torch.cuda.device_count():
+    use_npu = bool(args.device and args.device.split(":")[0] == "npu")
+    if use_npu:
+        import torch_npu  # noqa: F401
+
+        torch.npu.set_device(args.device)
+    if not args.device and args.gpu >= 0 and args.gpu >= torch.cuda.device_count():
         raise SystemExit("--gpu %d invalid; %d visible device(s)" % (
             args.gpu, torch.cuda.device_count()))
     dtype = {"float16": torch.float16, "bfloat16": torch.bfloat16,
              "float32": torch.float32}[args.dtype]
     need_i1 = any(m in ("think_i1", "think_i1i2") for m in modes)
+    device_map = args.device if args.device else ({"": args.gpu} if args.gpu >= 0 else "auto")
     model = Qwen3VLForConditionalGeneration.from_pretrained(
-        args.model, dtype=dtype, attn_implementation="sdpa",
-        device_map={"": args.gpu} if args.gpu >= 0 else "auto")
+        args.model, dtype=dtype, attn_implementation="eager" if use_npu else "sdpa",
+        device_map=device_map)
     model.eval()
     try:
         model.generation_config.top_p = None
@@ -1130,7 +1262,18 @@ def main():
                         th["ids"], th["margins"], args.conf_threshold,
                         args.vis_threshold, calibration=i1_cal)
 
-                def get_i2(th):
+                i2_sources = {}
+
+                def get_i2(mode):
+                    options = I2_MODES[mode]
+                    compact, fill_index, guided = (options.get("compact", False),
+                                                  options.get("fill_index", False),
+                                                  options.get("guided", False))
+                    no_visual_fill = options.get("no_visual_fill", False)
+                    material = options.get("material", "full")
+                    prep = {"calls": 0, "input_tokens": 0, "generated_tokens": 0}
+                    statuses = {}
+
                     def run_nothink(messages, max_tokens):
                         inp = processor.apply_chat_template(
                             messages, tokenize=True,
@@ -1140,7 +1283,10 @@ def main():
                                for k, v in inp.items()}
                         inp = append_text_suffix(
                             inp, tokenizer, device, "</think>\n\n")
-                        _, text, _ = run_gen(inp, max_tokens, False)
+                        ids, text, _ = run_gen(inp, max_tokens, False)
+                        prep["calls"] += 1
+                        prep["input_tokens"] += int(inp["input_ids"].shape[1])
+                        prep["generated_tokens"] += len(ids)
                         return text
 
                     def response_units(resp, label):
@@ -1168,28 +1314,41 @@ def main():
                         crit = r.get("criterion")
                         crit_prefix = (
                             "Criterion: %s\n\n" % crit) if crit else ""
+                        numbered = [{"i": i, **t} for i, t in enumerate(triples, 1)]
                         qtext = (
                             "%sQuestion/Instruction:\n%s\n\n"
-                            "Response %s Toulmin triples:\n%s\n\n"
-                            "Fill Qualifier, Rebuttal, and Backing for each "
-                            "triple. Return only JSON." % (
+                            "Response %s Toulmin triples:\n%s\n\n%s" % (
                                 crit_prefix, r["question"], label,
-                                json.dumps(triples, ensure_ascii=False)))
-                        content = build_toulmin_content(r, qtext)
+                                json.dumps(numbered if fill_index else triples,
+                                           ensure_ascii=False),
+                                "Fill only the missing fields for each numbered "
+                                "triple. Return only JSON." if fill_index else
+                                "Fill Qualifier, Rebuttal, and Backing for each "
+                                "triple. Return only JSON."))
+                        content = ([] if no_visual_fill else None)
+                        if no_visual_fill:
+                            content = [{"type": "text", "text": qtext}]
+                        else:
+                            content = build_toulmin_content(r, qtext)
                         msg2 = [
                             {"role": "system", "content": [
                                 {"type": "text",
-                                 "text": TOULMIN_FILL_SYSTEM}]},
+                                 "text": (TOULMIN_FILL_INDEX_SYSTEM if fill_index
+                                          else TOULMIN_FILL_SYSTEM)
+                                 + (TOULMIN_NO_VISUAL_RULE if no_visual_fill else "")}]},
                             {"role": "user", "content": content},
                         ]
-                        t2 = run_nothink(
-                            msg2, args.i2_fill_max_new_tokens)
-                        obj2 = parse_json_object(t2) or {}
-                        units = []
-                        for x in (obj2.get("units") or [])[:3]:
-                            u = normalize_unit(x)
-                            if u:
-                                units.append(u)
+                        t2 = run_nothink(msg2, args.i2_fill_max_new_tokens)
+                        if fill_index:
+                            units, status = parse_index_fields(t2, triples)
+                        else:
+                            obj2 = parse_json_object(t2) or {}
+                            units, status = [], "ok"
+                            for x in (obj2.get("units") or [])[:3]:
+                                u = normalize_unit(x)
+                                if u:
+                                    units.append(u)
+                        statuses[label] = status
                         if not units:
                             units = [{
                                 "D": t["D"], "W": t["W"], "C": t["C"],
@@ -1210,30 +1369,41 @@ def main():
                         responses = {
                             lab: a["answer"]
                             for lab, a in zip(labels, r["answers"])}
-                    units_by_label = {}
-                    triples_by_label = {}
-                    for lab in labels:
-                        tr, un = response_units(responses[lab], lab)
-                        triples_by_label[lab] = tr
-                        units_by_label[lab] = un
-                    units_text = {
-                        lab: format_units(units_by_label[lab])
-                        for lab in labels}
+                    source_key = (fill_index, no_visual_fill)
+                    if source_key not in i2_sources:
+                        units_by_label, triples_by_label = {}, {}
+                        for lab in labels:
+                            tr, un = response_units(responses[lab], lab)
+                            triples_by_label[lab] = tr
+                            units_by_label[lab] = un
+                        i2_sources[source_key] = (units_by_label, triples_by_label,
+                                                  prep, dict(statuses))
+                    units_by_label, triples_by_label, source_prep, source_statuses = i2_sources[source_key]
+                    full_units_text = {lab: format_units(units_by_label[lab]) for lab in labels}
                     six_text = "\n\n".join(
-                        "Response %s:\n%s" % (lab, units_text[lab])
-                        for lab in labels)
+                        "Response %s:\n%s" % (lab, full_units_text[lab]) for lab in labels)
+                    if compact:
+                        units_text = {lab: format_compact_units(units_by_label[lab])
+                                      for lab in labels}
+                    elif material == "flat":
+                        flat = {lab: format_flat_units(units_by_label[lab]) for lab in labels}
+                        count = lambda s: len(tokenizer.encode(s, add_special_tokens=False))
+                        units_text = {lab: pad_to_text_tokens(
+                            flat[lab], count(full_units_text[lab]), tokenizer) for lab in labels}
+                    elif material == "shuffled":
+                        units_text = {lab: format_shuffled_units(
+                            units_by_label[lab], f"{r['item_id']}:{lab}") for lab in labels}
+                    else:
+                        units_text = full_units_text
                     fcontent, fsystem = build_i2_judge_content(
-                        r, task, units_text)
+                        r, task, units_text, compact=compact, guided=guided)
                     prompt_text = "\n".join(
                         p.get("text", "") for p in fcontent
                         if p.get("type") == "text")
                     unit_counts = {
                         lab: len(units_by_label[lab]) for lab in labels}
-                    orig_a = str(r.get("resp_a") or "")
-                    orig_b = str(r.get("resp_b") or "")
-                    orig_in_prompt = (
-                        (not orig_a or orig_a[:80] in prompt_text)
-                        and (not orig_b or orig_b[:80] in prompt_text))
+                    orig_in_prompt = all(not resp or resp[:80] in prompt_text
+                                         for resp in responses.values())
                     fmessages = [
                         {"role": "system", "content": [
                             {"type": "text", "text": fsystem}]},
@@ -1268,21 +1438,29 @@ def main():
                         "i2_units_count": unit_counts,
                         "i2_prompt_chars": len(prompt_text),
                         "i2_original_in_prompt": bool(orig_in_prompt),
+                        "judge_input_tokens": int(finputs["input_ids"].shape[1]),
+                        "i2_prep": dict(source_prep),
+                        "i2_extraction_status": dict(source_statuses),
+                        "i2_prompt_format": "compact_json" if compact else "full",
+                        "i2_fill_index": fill_index,
+                        "i2_guided": guided,
+                        "i2_no_visual_fill": no_visual_fill,
+                        "i2_material": material,
+                        "i2_material_text": "\n\n".join(
+                            "Response %s:\n%s" % (lab, units_text[lab]) for lab in labels),
                     }
 
                 pending = []
                 for mode in todo_modes:
                     try:
                         gold = r.get("gold")
-                        if mode == "think_i2":
-                            # No I1 / no base think here: I2 extracts and
-                            # fills with forced no-think JSON, then the final
-                            # judge is the only think generation.
-                            i2 = get_i2(None)
+                        if mode in I2_MODES:
+                            i2 = get_i2(mode)
                             rec = {
                                 "item_id": r["item_id"],
                                 "benchmark": r["benchmark"],
                                 "task": task,
+                                "swapped": r.get("_swapped", False),
                                 "mode": mode,
                                 "gold": gold,
                                 "gold_raw": r.get("gold_raw"),
@@ -1306,9 +1484,18 @@ def main():
                                 "i2_triples_count": i2.get("i2_triples_count"),
                                 "six_field_text": i2["six_field_text"],
                                 "i2_units_count": i2.get("i2_units_count"),
-                                "i2_prompt_chars": i2.get("i2_prompt_chars"),
-                                "i2_original_in_prompt": i2.get(
-                                    "i2_original_in_prompt"),
+                                "i2_prompt_chars": i2["i2_prompt_chars"],
+                                "i2_original_in_prompt": i2["i2_original_in_prompt"],
+                                "judge_input_tokens": i2["judge_input_tokens"],
+                                "baseline_input_tokens": int(inputs["input_ids"].shape[1]),
+                                "i2_prep": i2["i2_prep"],
+                                "i2_extraction_status": i2["i2_extraction_status"],
+                                "i2_prompt_format": i2["i2_prompt_format"],
+                                "i2_fill_index": i2["i2_fill_index"],
+                                "i2_guided": i2["i2_guided"],
+                                "i2_no_visual_fill": i2["i2_no_visual_fill"],
+                                "i2_material": i2["i2_material"],
+                                "i2_material_text": i2["i2_material_text"],
                                 "generated_text": i2["text"][-3000:],
                                 "final_generated_text": i2["text"][-3000:],
                             }
@@ -1319,6 +1506,7 @@ def main():
                             "item_id": r["item_id"],
                             "benchmark": r["benchmark"],
                             "task": task,
+                            "swapped": r.get("_swapped", False),
                             "mode": mode,
                             "gold": gold,
                             "gold_raw": r.get("gold_raw"),
@@ -1330,6 +1518,7 @@ def main():
                                 if task == "batch" else None,
                             "truncated": th["truncated"],
                             "n_gen_tokens": th["n_gen_tokens"],
+                            "judge_input_tokens": int(inputs["input_ids"].shape[1]),
                             "think_budget_hit": th.get(
                                 "think_budget_hit", False),
                             "max_new_tokens": args.max_new_tokens,
@@ -1342,7 +1531,8 @@ def main():
                             rec["i1"] = get_i1(th)
                         if mode == "think_i1i2":
                             base_pred = th["pred"]
-                            i2 = get_i2(th)
+                            i2 = get_i2()
+                            rec["judge_input_tokens"] = i2["judge_input_tokens"]
                             rec["base_pred"] = base_pred
                             rec["toulmin"] = i2["toulmin"]
                             rec["toulmin_triples"] = i2.get("toulmin_triples")
@@ -1382,7 +1572,7 @@ def main():
                         msg = "%s:%s/%s tok=%d" % (
                             x["mode"], x.get("pred"), x.get("gold"),
                             x.get("n_gen_tokens", 0))
-                        if x.get("mode") == "think_i2":
+                        if x.get("mode") in I2_MODES:
                             msg += " tri=%s un=%s" % (
                                 x.get("i2_triples_count"),
                                 x.get("i2_units_count"))
