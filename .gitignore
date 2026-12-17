@@ -29,3 +29,8 @@ MLLM-Judge-Insight/server_bundle/
 MLLM-Judge-Insight/annotation/
 insight2_toulmin_1000/delivery_en_1000/images/
 ._*
+
+# local experiment outputs / raw images / logs
+logs/
+i1_runs/
+codex/runs/

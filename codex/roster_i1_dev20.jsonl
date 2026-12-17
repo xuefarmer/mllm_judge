@@ -1,0 +1,20 @@
+{"item_id": "mllm_pair:991:991", "benchmark": "mllm_pair", "stratum": "Concept Caption", "split": "pair"}
+{"item_id": "mllm_pair:567:567", "benchmark": "mllm_pair", "stratum": "coco", "split": "pair"}
+{"item_id": "mllm_pair:3189:3185", "benchmark": "mllm_pair", "stratum": "mathvista", "split": "pair"}
+{"item_id": "mllm_pair:6527:6040", "benchmark": "mllm_pair", "stratum": "mind2web", "split": "pair"}
+{"item_id": "mllm_pair:4310:4139", "benchmark": "mllm_pair", "stratum": "other", "split": "pair"}
+{"item_id": "mmrb2:reasoning:blink_val_Jigsaw_134_gpt-4.1_357_GPT5_Gemini_SketchpadAgent_355", "benchmark": "mmrb2", "config": "reasoning", "stratum": "reasoning|blink", "split": "reasoning"}
+{"item_id": "mmrb2:reasoning:blink_val_Semantic_Correspondence_133_O3_Gemini_SketchpadAgent_1881_gpt-4o_1628", "benchmark": "mmrb2", "config": "reasoning", "stratum": "reasoning|blink", "split": "reasoning"}
+{"item_id": "mmrb2:reasoning:mindcube_among_group388_q1_2_1_O3_Gemini_SketchpadAgent_73_Gemini_gemini_2.5_flash_text_2309", "benchmark": "mmrb2", "config": "reasoning", "stratum": "reasoning|mindcube", "split": "reasoning"}
+{"item_id": "mmrb2:reasoning:mindcube_among_group738_q0_1_2_gpt-4.1_1937_Gemini_gemini_2.5_flash_text_1935", "benchmark": "mmrb2", "config": "reasoning", "stratum": "reasoning|mindcube", "split": "reasoning"}
+{"item_id": "mmrb2:reasoning:muirbench_1493_GPT5_Gemini_SketchpadAgent_488_gpt-4.1_1769", "benchmark": "mmrb2", "config": "reasoning", "stratum": "reasoning|muirbench", "split": "reasoning"}
+{"item_id": "multicrit:open_ended:IIW-400__select-2__completeness", "benchmark": "multicrit", "stratum": "open_ended|completeness", "split": "open_ended"}
+{"item_id": "multicrit:open_ended:IIW-400__select-14__expressiveness", "benchmark": "multicrit", "stratum": "open_ended|expressiveness", "split": "open_ended"}
+{"item_id": "multicrit:open_ended:IIW-400__select-39__visual-grounding", "benchmark": "multicrit", "stratum": "open_ended|visual-grounding", "split": "open_ended"}
+{"item_id": "multicrit:reasoning:EMMA-mini__select-24__efficiency", "benchmark": "multicrit", "stratum": "reasoning|efficiency", "split": "reasoning"}
+{"item_id": "multicrit:reasoning:MM-K12__select-12__exploration", "benchmark": "multicrit", "stratum": "reasoning|exploration", "split": "reasoning"}
+{"item_id": "vlrb:RLHF-V-1716:246", "benchmark": "vlrb", "stratum": "COCO", "split": "test"}
+{"item_id": "vlrb:hallucination_pair-10228:311", "benchmark": "vlrb", "stratum": "POVID", "split": "test"}
+{"item_id": "vlrb:hallucination_pair-9622:733", "benchmark": "vlrb", "stratum": "POVID", "split": "test"}
+{"item_id": "vlrb:mathverse_3239:861", "benchmark": "vlrb", "stratum": "unknown", "split": "test"}
+{"item_id": "vlrb:wildvision-battle-2491:1129", "benchmark": "vlrb", "stratum": "wildvision", "split": "test"}

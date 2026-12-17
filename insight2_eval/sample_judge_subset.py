@@ -203,6 +203,7 @@ def main():
     ap.add_argument("--mllm-score", type=int, default=200)
     ap.add_argument("--mllm-batch", type=int, default=100)
     ap.add_argument("--mmrb2-per-config", type=int, default=100)
+    ap.add_argument("--mmrb2-configs", default="edit,interleaved,reasoning,t2i")
     ap.add_argument("--multicrit-open", type=int, default=200)
     ap.add_argument("--multicrit-reasoning", type=int, default=100)
     args = ap.parse_args()
@@ -229,7 +230,8 @@ def main():
             out.append(rows[i])
     # MMRB2: sample per config
     rows = load_mmrb2_rows()
-    for cfg in ("edit", "interleaved", "reasoning", "t2i"):
+    cfgs = [c.strip() for c in args.mmrb2_configs.split(",") if c.strip()]
+    for cfg in cfgs:
         sub = [r for r in rows if r["config"] == cfg]
         idx = list(range(len(sub)))
         picked = sample_groups(idx, [r["stratum"] for r in sub],

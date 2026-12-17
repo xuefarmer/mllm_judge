@@ -1,0 +1,14 @@
+{"item_id": "vlrb:hallucination_pair-5888:629", "benchmark": "vlrb", "stratum": "POVID", "split": "test"}
+{"item_id": "vlrb:mathverse_2108:814", "benchmark": "vlrb", "stratum": "unknown", "split": "test"}
+{"item_id": "mllm_pair:2165:2163", "benchmark": "mllm_pair", "stratum": "mathvista", "split": "pair"}
+{"item_id": "mllm_pair:3607:3553", "benchmark": "mllm_pair", "stratum": "other", "split": "pair"}
+{"item_id": "mllm_score:2123:2123", "benchmark": "mllm_score", "stratum": "mathvista", "split": "score"}
+{"item_id": "mllm_score:4819:4816", "benchmark": "mllm_score", "stratum": "other", "split": "score"}
+{"item_id": "mllm_batch:1713:513", "benchmark": "mllm_batch", "stratum": "mathvista", "split": "batch"}
+{"item_id": "mllm_batch:3827:1228", "benchmark": "mllm_batch", "stratum": "other", "split": "batch"}
+{"item_id": "mmrb2:reasoning:blink_val_Jigsaw_124_Gemini_gemini_2.5_pro_2070_O3_Gemini_SketchpadAgent_12683", "benchmark": "mmrb2", "config": "reasoning", "stratum": "reasoning|blink", "split": "reasoning"}
+{"item_id": "mmrb2:reasoning:mindcube_among_group534_q3_2_1_gpt-4.1_11_Gemini_gemini_2.5_flash_text_1113", "benchmark": "mmrb2", "config": "reasoning", "stratum": "reasoning|mindcube", "split": "reasoning"}
+{"item_id": "multicrit:open_ended:IIW-400__select-36__completeness", "benchmark": "multicrit", "stratum": "open_ended|completeness", "split": "open_ended"}
+{"item_id": "multicrit:open_ended:wildvision_battle__select-67__visual-grounding", "benchmark": "multicrit", "stratum": "open_ended|visual-grounding", "split": "open_ended"}
+{"item_id": "multicrit:reasoning:MathVerse__select-11__efficiency", "benchmark": "multicrit", "stratum": "reasoning|efficiency", "split": "reasoning"}
+{"item_id": "multicrit:reasoning:MM-K12__select-16__exploration", "benchmark": "multicrit", "stratum": "reasoning|exploration", "split": "reasoning"}

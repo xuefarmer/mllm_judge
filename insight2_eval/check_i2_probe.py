@@ -27,16 +27,17 @@ def main():
         tri = r.get("toulmin_triples") or {}
         counts = r.get("i2_units_count") or {}
         tcounts = r.get("i2_triples_count") or {}
+        keys = sorted(set(counts) | set(tcounts))
         units_ok = (
-            isinstance(tou, dict)
+            isinstance(tou, dict) and bool(keys)
             and all(0 < (counts.get(k, 0) or 0) <= 3
                     and isinstance(tou.get(k), list)
-                    for k in ("A", "B")))
+                    for k in keys))
         triples_ok = (
-            isinstance(tri, dict)
+            isinstance(tri, dict) and bool(keys)
             and all(0 < (tcounts.get(k, 0) or 0) <= 3
                     and isinstance(tri.get(k), list)
-                    for k in ("A", "B")))
+                    for k in keys))
         orig_ok = bool(r.get("i2_original_in_prompt"))
         pred_ok = r.get("pred") is not None
         trunc_ok = not r.get("truncated")
@@ -45,7 +46,7 @@ def main():
         ok_orig += orig_ok
         ok_pred += pred_ok
         ok_trunc += trunc_ok
-        for k in ("A", "B"):
+        for k in keys:
             for u in (tou.get(k) or []):
                 qual[u.get("Qualifier")] += 1
         print(
@@ -57,11 +58,12 @@ def main():
             "triples", tcounts,
             "units", counts,
             "chars", r.get("i2_prompt_chars"),
+            "stage_tok", r.get("i2_stage_tokens"),
             "orig_in_prompt", orig_ok,
             "triples_ok", triples_ok,
             "units_ok", units_ok,
         )
-        for lab in ("A", "B"):
+        for lab in keys:
             for j, tr in enumerate((tri.get(lab) or [])[:2], 1):
                 print("   %s triple%d D=%s | W=%s | C=%s" % (
                     lab, j, (tr.get("D") or "")[:80],
