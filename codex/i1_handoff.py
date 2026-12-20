@@ -14,7 +14,7 @@ DATA = HERE/'runs/target_v1'
 TRANSFER = HERE/'runs/dsflash_v4_transfer16'
 HISTORY = HERE/'runs/history'
 FILES = [
-    'START_HERE.md', 'AGENTS.md', 'codex/i1_handoff.py', 'codex/i1_hy.py',
+    'START_HERE.md', 'PROJECT.md', 'AGENTS.md', 'codex/i1_handoff.py', 'codex/i1_hy.py',
     'codex/i1_judge_core.py', 'codex/test_i1_hy.py', 'codex/i1_hy_prompts_v4.json',
     'codex/i1_hy_debug8.json', 'codex/i1_hy_transfer16.json', 'codex/requirements-i1.txt',
     'codex/I1_V4_TRANSFER16.md', 'codex/I1_V4_TRANSFER16_REFERENCE.md', 'codex/I1_HY.md',
@@ -94,6 +94,27 @@ def pack(dest):
         base = rows(HERE/'runs/base200_8b_v1/results.jsonl')
         add(history+'base200.jsonl',lines([{k:r[k] for k in
             ('i','id','source','gold','valid','answer','tokens','truncated')} for r in base]))
+        h1 = HERE/'runs/h1_base200_v1'
+        prefix = history+'h1/'
+        for name in ('05_cross.jsonl','05_review.md','07_h1_scope.md'):
+            add(prefix+name,(h1/name).read_bytes())
+        phases = []
+        for n in range(1,5):
+            name = f'{n:02d}_prompt.txt'
+            add(prefix+name,(h1/name).read_bytes())
+            results = rows(h1/('01_results_final.jsonl' if n==1 else f'{n:02d}_results.jsonl'))
+            phases.append({r['code']:r for r in results})
+        audit = []
+        for r in rows(h1/'05_cross.jsonl'):
+            if r['status'] != 'wrong':
+                continue
+            code = r['code']
+            entry = dict(i=r['i'],code=code,selection=phases[0][code]['parsed'])
+            if r['reviewed']:
+                entry.update(question=phases[1][code]['question'],reading=phases[1][code]['parsed'],
+                             judge_audit=phases[2][code]['parsed'],value=phases[3][code]['parsed'])
+            audit.append(entry)
+        add(prefix+'audit.jsonl',lines(audit))
         add('inventory.json',json.dumps(manifest,sort_keys=True,indent=2).encode())
     print(dest)
 
@@ -115,6 +136,19 @@ def verify():
     check(all((r['id'],r['gold'])==(items[r['i']]['id'],items[r['i']]['gold']) for r in base),'baseline mismatch')
     check([r['i'] for r in base if not r['valid']]==[47] and
           sum(r['answer']==r['gold'] for r in base)==125,'baseline audit mismatch')
+    cross=rows(HISTORY/'h1/05_cross.jsonl')
+    audit=rows(HISTORY/'h1/audit.jsonl')
+    check([r['i'] for r in cross]==list(range(200)), 'H1 index')
+    for r in base:
+        x=cross[r['i']]
+        check((x['gold'],x['source'],x['base'])==(r['gold'],r['source'],r['answer']), 'H1 base mismatch')
+    check(len(audit)==74 and {r['i'] for r in audit}=={r['i'] for r in cross if r['status']=='wrong'}, 'H1 wrong set')
+    check(sum('reading' in r for r in audit)==71,'H1 reading count')
+    for r in audit:
+        x=cross[r['i']]
+        check(x['code']==r['code'] and x['reviewed']==('reading' in r),'H1 linkage')
+        if x['reviewed']:
+            check((x['reference'],x['visual'],x['value'])==(r['reading']['status'],r['judge_audit']['status'],r['value']['decision_value']), 'H1 stages')
     mapping=rows(HISTORY/'mapping.jsonl')
     panel=load(HERE/'i1_hy_transfer16.json')
     questions=rows(HISTORY/'review_inputs.jsonl')
@@ -132,7 +166,7 @@ def verify():
         invalid=[r['i'] for r in records if r['selection'] is None]
         print(arm,'invalid local rows',invalid,'completion tokens',
               sum(x['usage']['completion_tokens'] for x in records))
-    print('OK: 200 items, 510 image references, 469 PNGs, 48 extractor results')
+    print('OK: 200 items, 510 image references, 469 PNGs, 48 extractor results, 74 H1 audits')
 
 
 if __name__=='__main__':
