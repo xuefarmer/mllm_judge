@@ -1,0 +1,66 @@
+[
+  {
+    "i": 85,
+    "id": "mllm_pair:362:362"
+  },
+  {
+    "i": 34,
+    "id": "mmrb2:reasoning:blink_val_Forensic_Detection_126_gpt-4.1_1263_Gemini_gemini_2.5_flash_text_17216"
+  },
+  {
+    "i": 23,
+    "id": "multicrit:open_ended:wildvision_battle__select-23__hallucination"
+  },
+  {
+    "i": 16,
+    "id": "vlrb:hallucination_pair-6705:656"
+  },
+  {
+    "i": 197,
+    "id": "mllm_pair:1141:1141"
+  },
+  {
+    "i": 186,
+    "id": "mmrb2:reasoning:mindcube_rotation_group005_q1_4_GPT5_Gemini_SketchpadAgent_596_GPT5_Gemini_SketchpadAgent_3534"
+  },
+  {
+    "i": 131,
+    "id": "multicrit:open_ended:IIW-400__select-35__visual-grounding"
+  },
+  {
+    "i": 56,
+    "id": "vlrb:RLAIF-V-276:57"
+  },
+  {
+    "i": 45,
+    "id": "mllm_pair:2981:2977"
+  },
+  {
+    "i": 170,
+    "id": "mmrb2:reasoning:vstar_20_Gemini_gemini_2.5_pro_664_GPT5_Gemini_SketchpadAgent_660"
+  },
+  {
+    "i": 187,
+    "id": "multicrit:reasoning:EMMA-mini__select-18__grounding"
+  },
+  {
+    "i": 136,
+    "id": "vlrb:wildvision-battle-1237:1090"
+  },
+  {
+    "i": 13,
+    "id": "mllm_pair:4892:4624"
+  },
+  {
+    "i": 198,
+    "id": "mmrb2:reasoning:blink_val_Jigsaw_66_O3_Gemini_SketchpadAgent_1737_gpt-4o_1233"
+  },
+  {
+    "i": 15,
+    "id": "multicrit:open_ended:wildvision_battle__select-142__completeness"
+  },
+  {
+    "i": 72,
+    "id": "vlrb:RLAIF-V-75140:199"
+  }
+]

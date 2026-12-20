@@ -1,3 +1,5 @@
+> **I1 新服务器请先读 [START_HERE.md](START_HERE.md)。** 下方是历史材料，旧启动命令和实验目标已更新。
+
 # 项目交接：MLLM Judge Insight（给下一个 AI）
 
 更新时间：2026-12-16  

@@ -17,6 +17,7 @@ class PairedTest(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.path=Path(tmp.name)
         self.prompts=json.loads(hy.PROMPTS.read_text())
+        self.prompts.pop("extract_schema",None)  # legacy mock replies
         self.runpair=hy.Run(self.path,self.prompts,None)
         imgs=[]
         for n in range(3):
@@ -67,7 +68,7 @@ class PairedTest(unittest.TestCase):
                   'jar is not visible', 'jar is on a desk')
         }
         items = list(map(json.loads, hy.ITEMS.read_text().splitlines()))
-        prompts = json.loads((hy.ROOT/'i1_hy_prompts_v3.json').read_text())
+        prompts = json.loads(hy.PROMPTS.read_text())
         self.assertEqual(self.prompts['read'], prompts['read'])
         self.assertEqual(self.prompts['rewrite'], prompts['rewrite'])
         runner = hy.Run(self.path, prompts, None)
@@ -187,6 +188,24 @@ class PairedTest(unittest.TestCase):
                 self.assertIsNone(hy.api_key())
             with patch.object(hy,'ENDPOINT',hy.HY_ENDPOINT):
                 self.assertEqual(hy.api_key(),'fake')
+
+    def test_transfer16(self):
+        items = list(map(json.loads,hy.ITEMS.read_text().splitlines()))
+        ids = hy.panel_order(items,'transfer16')
+        self.assertEqual(len(set(ids)),16)
+        self.assertFalse(set(ids).intersection(hy.panel_order(items,'debug8')))
+        self.assertEqual(sorted(hy.Counter(items[i]['source'] for i in ids).values()),[4]*4)
+
+    def test_thinking_budget(self):
+        with patch.object(hy,'AUX_THINK','1'),patch.object(hy,'AUX_LIMIT',16384), \
+                patch.dict(hy.os.environ,I1_API_KEY='fake'),patch.object(hy.requests,'post') as post:
+            post.return_value.status_code=200
+            post.return_value.json.return_value={'choices':[{'message':{'content':'{}'},'finish_reason':'stop'}]}
+            self.runpair.extract(1,self.t)
+            payload=post.call_args[1]['json']
+            self.assertTrue(payload['enable_thinking'])
+            self.assertEqual(payload['max_tokens'],16384)
+            self.assertNotIn('reasoning_effort',payload)
 
     def test_request(self):
         msg,ims=hy.judge_input(self.t)

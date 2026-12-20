@@ -13,13 +13,17 @@ import time
 
 import requests
 from PIL import Image
-from i1_200_single import decode, limit, parse, prompt, system
+from i1_judge_core import decode, limit, parse, prompt, system
 
 ROOT = Path(__file__).resolve().parent
 HY_ENDPOINT = 'https://tokenlink.woa.com/openapi/v1/chat/completions'
 ENDPOINT = os.environ.get('I1_ENDPOINT', HY_ENDPOINT)
 MODEL = os.environ.get('I1_MODEL', 'hy4')
-PROMPTS = ROOT / 'i1_hy_prompts.json'
+AUX_THINK = os.environ.get('I1_AUX_THINK', '0')
+AUX_LIMIT = int(os.environ.get('I1_EXTRACT_MAX_TOKENS', '4096'))
+if AUX_THINK not in ('0','1') or AUX_LIMIT <= 0:
+    raise ValueError('expected I1_AUX_THINK=0/1 and a positive I1_EXTRACT_MAX_TOKENS')
+PROMPTS = ROOT / 'i1_hy_prompts_v4.json'
 ITEMS = ROOT / 'runs/target_v1/items.jsonl'
 FIELDS = {'extract': {'anchor','attribute','contrast'}, 'rewrite': {'aspect','question'},
           'read': {'answer'}}
@@ -40,7 +44,7 @@ def save(path, obj):
 
 
 def judge_input(item, note=None):
-    messages, images = prompt(item, 'AB', [])
+    messages, images = prompt(item)
     messages[0]['content'] = system
     parts = messages[1]['content']
     for part in parts:
@@ -79,9 +83,9 @@ def api_key():
 
 def call_hy(messages, images, judge):
     payload = dict(model=MODEL, stream=False, temperature=0,
-                   max_tokens=limit if judge else 4096,
+                   max_tokens=limit if judge else AUX_LIMIT,
                    messages=hy_messages(messages, images))
-    if not judge:
+    if not judge and AUX_THINK == '0':
         payload.update(enable_thinking=False, reasoning_effort='none')
     else:
         payload.update(enable_thinking=True)
@@ -200,6 +204,8 @@ class Run:
         path = self.folder / f'{i:04d}.{backend}.{stage}.json'
         inputs = dict(messages=messages, image_hashes=[
             [im.width, im.height, sha(im.tobytes())] for im in images])
+        if backend != 'hy':
+            inputs['local_model'] = str(self.model)
         if not path.exists() and self.reuse_from:
             prior = self.reuse_from / path.name
             if prior.is_file():
@@ -312,11 +318,14 @@ def ordered(items):
 def panel_order(items, panel):
     if panel == 'default':
         return ordered(items)
-    entries = json.loads((ROOT/'i1_hy_debug8.json').read_text())
+    if panel not in ('debug8', 'transfer16'):
+        raise ValueError('unknown panel')
+    size = 8 if panel == 'debug8' else 16
+    entries = json.loads((ROOT/f'i1_hy_{panel}.json').read_text())
     ids = [r['i'] for r in entries]
-    if len(set(ids)) != 8 or len(ids) != 8 or any(
+    if len(set(ids)) != size or len(ids) != size or any(
             not 0 <= r['i'] < len(items) or items[r['i']]['id'] != r['id'] for r in entries):
-        raise ValueError('debug8 requires the original target_v1 item order')
+        raise ValueError(panel+' requires the original target_v1 item order')
     return ids
 
 
@@ -348,16 +357,23 @@ def preview(runner, items, ids, version):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--version', choices=['api','hybrid','both','extract','evidence'], required=True)
-    ap.add_argument('--panel', choices=['default','debug8'], default='default')
+    ap.add_argument('--panel', choices=['default','debug8','transfer16'], default='default')
     ap.add_argument('--local', choices=['8B','4B'], default='8B')
     ap.add_argument('--items', type=Path, default=ITEMS)
     ap.add_argument('--prompts', type=Path, default=PROMPTS)
     ap.add_argument('--out', type=Path, required=True)
     ap.add_argument('--reuse-from', type=Path, help='prior run with matching data and inference code')
-    ap.add_argument('--count', type=int, default=8, help='prefix of frozen order')
+    ap.add_argument('--count', type=int, help='prefix of frozen order (default 8, transfer16 uses 16)')
     ap.add_argument('--run', action='store_true', help='actually send HY requests and run selected Judges')
     args = ap.parse_args()
+    if args.count is None:
+        args.count = 16 if args.panel=='transfer16' else 8
+    if not args.items.is_file():
+        ap.error('Missing data. Restore the private I1 kit as described in START_HERE.md')
     items = list(map(json.loads,args.items.read_text().splitlines()))
+    for item in items:
+        item['images'] = [[str(args.items.resolve().parent / path) for path in group]
+                          for group in item['images']]
     order = panel_order(items, args.panel)
     if len({t['id'] for t in items})!=len(items) or not 1<=args.count<=len(order):
         ap.error('duplicate ids or invalid count')
@@ -367,12 +383,13 @@ def main():
             set(prompts) == set(FIELDS) | {'extract_schema'} and
             prompts['extract_schema'] == 'grounded_v3'):
         ap.error('unexpected prompt keys')
-    model = ROOT.parent.parent / ('Qwen3-VL-'+args.local+'-Thinking')
+    model = Path(os.environ.get('I1_MODEL_DIR', ROOT.parent.parent / ('Qwen3-VL-'+args.local+'-Thinking'))).expanduser().resolve()
     backends = {'api':['hy'],'hybrid':[args.local],'both':['hy',args.local]}.get(args.version, [])
     # The same folder can be used for the two versions or a longer prefix.
     manifest = dict(code={s:sha((ROOT/s).read_bytes()) for s in
-                         ['i1_hy.py','i1_200_single.py','target_judge.py']},
+                         ['i1_hy.py','i1_judge_core.py']},
                     system=system, prompts=prompts, endpoint=ENDPOINT, hy=MODEL,
+                    aux_think=AUX_THINK, aux_limit=AUX_LIMIT,
                     items_sha=sha(args.items.read_bytes()), panel=args.panel, order=order, limit=limit)
     if args.reuse_from:
         if args.reuse_from.resolve()==args.out.resolve():
@@ -388,7 +405,7 @@ def main():
             ap.error(f'invalid input {i}')
         if backends:
             judge_input(t)
-    print(dumps(dict(version=args.version, panel=args.panel, backends=backends, count=len(ids), ids=ids,
+    print(dumps(dict(version=args.version, model=MODEL, aux_think=AUX_THINK, aux_limit=AUX_LIMIT, panel=args.panel, backends=backends, count=len(ids), ids=ids,
                      sources=Counter(items[i]['source'] for i in ids), execute=args.run)))
     if not args.run:
         return

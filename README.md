@@ -3,6 +3,8 @@ license: other
 viewer: false
 ---
 
+> **I1 新服务器请先读 [START_HERE.md](START_HERE.md)。** 下方是历史材料，旧启动命令和实验目标已更新。
+
 # MLLM-as-a-Judge + Insight 实验打包
 
 文件（两个包解到同一目录即可，路径互不重叠）：
